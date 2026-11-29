@@ -58,7 +58,8 @@ final class CameraCapture: NSObject, AVCaptureVideoDataOutputSampleBufferDelegat
     func start() { queue.async { [self] in
         guard !running else { return }
         do {
-            session.beginConfiguration(); session.sessionPreset = .vga640x480
+            session.beginConfiguration()
+            session.sessionPreset = session.canSetSessionPreset(.hd1280x720) ? .hd1280x720 : .vga640x480
             try configureInput()
             let output = AVCaptureVideoDataOutput()
             output.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
@@ -77,6 +78,8 @@ final class CameraCapture: NSObject, AVCaptureVideoDataOutputSampleBufferDelegat
         let input = try AVCaptureDeviceInput(device: device)
         guard session.canAddInput(input) else { throw CocoaError(.featureUnsupported) }
         session.addInput(input)
+        let preferred: AVCaptureSession.Preset = session.canSetSessionPreset(.hd1280x720) ? .hd1280x720 : .vga640x480
+        if session.sessionPreset != preferred { session.sessionPreset = preferred }
         try device.lockForConfiguration()
         if device.activeFormat.videoSupportedFrameRateRanges.contains(where: { $0.minFrameRate <= 30 && $0.maxFrameRate >= 30 }) {
             device.activeVideoMinFrameDuration = CMTime(value: 1, timescale: 30)
