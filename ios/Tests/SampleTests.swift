@@ -83,7 +83,7 @@ final class SampleTests: XCTestCase {
     func testStandaloneLipstickState() {
         var state = EffectSnapshot()
         state.lipstick = "coral"; state.lipstickAmounts["coral"] = 0.3
-        XCTAssertEqual(state.sdkValues[40].floatValue, 0.611, accuracy: 0.0001)
+        XCTAssertEqual(state.sdkValues[40].floatValue, 0.425, accuracy: 0.0001)
         XCTAssertEqual(state.sdkValues[44].floatValue, 0.3, accuracy: 0.0001)
         state.lipstick = "vintage"; state.lipstickAmounts["vintage"] = 0.8
         state.lipstick = "coral"; XCTAssertEqual(state.lipstickAmount, 0.3)
@@ -117,7 +117,7 @@ final class SampleTests: XCTestCase {
         let filters = Set(EffectsStore().filters.map(\.key))
         XCTAssertEqual(Effects.styles.count, 16)
         XCTAssertEqual(Effects.styles.first { $0.key == "dawn" }?.name, "晨曦")
-        XCTAssertEqual(EffectSnapshot().filter, "rose3")
+        XCTAssertEqual(EffectSnapshot().filter, "warm2")
         for choice in Effects.styles where !choice.key.isEmpty {
             XCTAssertTrue(filters.contains(choice.makeupFilter), "Preset LUT is shipped: \(choice.key)")
             var paired = EffectSnapshot(); paired.selectStyle(choice.key); paired.setAmount(36, 0.8)

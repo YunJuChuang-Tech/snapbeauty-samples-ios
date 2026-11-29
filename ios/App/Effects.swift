@@ -18,11 +18,11 @@ struct EffectChoice: Identifiable, Equatable {
 
 enum Effects {
     static let lipsticks: [(choice: EffectChoice, rgba: [Float])] = [
-        (.init(key: "coral", name: "珊瑚色"), [0.611, 0.352, 0.352, 0.500]),
-        (.init(key: "grapefruit", name: "西柚色"), [0.752, 0.267, 0.231, 0.543]),
-        (.init(key: "rosewood", name: "豆沙粉"), [0.713, 0.374, 0.409, 0.517]),
-        (.init(key: "tangerine", name: "元气橘"), [0.786, 0.326, 0.252, 0.629]),
-        (.init(key: "vintage", name: "复古红"), [0.476, 0.018, 0.025, 0.777])
+        (.init(key: "coral", name: "珊瑚色"), [0.425, 0.135, 0.130, 0.780]),
+        (.init(key: "grapefruit", name: "西柚色"), [0.495, 0.088, 0.075, 0.850]),
+        (.init(key: "rosewood", name: "豆沙粉"), [0.455, 0.120, 0.106, 0.820]),
+        (.init(key: "tangerine", name: "元气橘"), [0.515, 0.118, 0.088, 0.840]),
+        (.init(key: "vintage", name: "复古红"), [0.415, 0.012, 0.032, 0.900])
     ]
     static let skin = [EffectParameter(index: 0, name: "磨皮"), .init(index: 1, name: "美白"), .init(index: 2, name: "红润"),
         .init(index: 38, name: "眼妆"),
