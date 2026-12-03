@@ -36,6 +36,7 @@ AA0000000000000000000003 = {isa = XCRemoteSwiftPackageReference; repositoryURL =
 		847ED9E09E4D4FAC7010785E /* aosl.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 6344548F6A29817508376C3C /* aosl.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		857C38DC01F9F149EBB2C765 /* CoreTelephony.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 916E2B15B2EE2BD10D0222E0 /* CoreTelephony.framework */; };
 		85F91C3D1AEF6055C8E08918 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F867B847B87BE6F20657C6CC /* AVFoundation.framework */; };
+		A4F14A070B4A45D0A1000001 /* Vision.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A4F14A070B4A45D0A1000002 /* Vision.framework */; };
 		8AF3E6B80F8391B17E26F172 /* ZegoExpressEngine.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 9B9B45D56A37C8F0C6E27B3A /* ZegoExpressEngine.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		919AF9976194ECAC0AA156C9 /* Effects.swift in Sources */ = {isa = PBXBuildFile; fileRef = D13F3561C182E99CC89AA083 /* Effects.swift */; };
 		9856F8D040D48F67AE3F21A9 /* VideoPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = F22C236C5C53CCE0ACA3FB60 /* VideoPipeline.swift */; };
@@ -151,6 +152,7 @@ AA0000000000000000000003 = {isa = XCRemoteSwiftPackageReference; repositoryURL =
 		E6EC225C3EA035A15A42D6E9 /* libz.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libz.tbd; path = usr/lib/libz.tbd; sourceTree = SDKROOT; };
 		F22C236C5C53CCE0ACA3FB60 /* VideoPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPipeline.swift; sourceTree = "<group>"; };
 		F867B847B87BE6F20657C6CC /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
+		A4F14A070B4A45D0A1000002 /* Vision.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Vision.framework; path = System/Library/Frameworks/Vision.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -170,6 +172,7 @@ AA0000000000000000000003 = {isa = XCRemoteSwiftPackageReference; repositoryURL =
 				2AF7B82D72D4833E28E84E0D /* aosl.xcframework in Frameworks */,
 				54656BAC6DC3301BA6602D32 /* video_dec.xcframework in Frameworks */,
 				85F91C3D1AEF6055C8E08918 /* AVFoundation.framework in Frameworks */,
+				A4F14A070B4A45D0A1000001 /* Vision.framework in Frameworks */,
 				9B4FE281F5355B202E578D5D /* Metal.framework in Frameworks */,
 				7367DC7F1D4D838A4D24B2B1 /* CoreVideo.framework in Frameworks */,
 				F241C349288197E675696578 /* CoreMedia.framework in Frameworks */,
@@ -225,6 +228,7 @@ AA0000000000000000000003 = {isa = XCRemoteSwiftPackageReference; repositoryURL =
 				6344548F6A29817508376C3C /* aosl.xcframework */,
 				58BDA34802868CDC84E4F1B8 /* AudioToolbox.framework */,
 				F867B847B87BE6F20657C6CC /* AVFoundation.framework */,
+				A4F14A070B4A45D0A1000002 /* Vision.framework */,
 				16A445F58F969721802BD47F /* CoreImage.framework */,
 				1C31DBB34F9FA39C9E734327 /* CoreMedia.framework */,
 				916E2B15B2EE2BD10D0222E0 /* CoreTelephony.framework */,

@@ -99,6 +99,9 @@
           "sdk": "AVFoundation.framework"
         },
         {
+          "sdk": "Vision.framework"
+        },
+        {
           "sdk": "Metal.framework"
         },
         {
