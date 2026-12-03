@@ -24,8 +24,75 @@ enum Effects {
         (.init(key: "tangerine", name: "元气橘"), [0.515, 0.118, 0.088, 0.840]),
         (.init(key: "vintage", name: "复古红"), [0.415, 0.012, 0.032, 0.900])
     ]
+    static let backgrounds: [EffectChoice] = [
+        .init(key: "", name: "关闭"),
+        .init(key: "blur", name: "背景虚化"),
+        .init(key: "office", name: "办公室"),
+        .init(key: "studio", name: "影棚"),
+        .init(key: "lounge", name: "客厅"),
+        .init(key: "dynamic", name: "动态流光")
+    ]
+    static let studioLights: [EffectChoice] = [
+        .init(key: "", name: "关闭"),
+        .init(key: "studio_key", name: "影棚"),
+        .init(key: "cinematic_cool", name: "冷调"),
+        .init(key: "color_pop", name: "留色")
+    ]
+    static let chromaKeys: [EffectChoice] = [
+        .init(key: "", name: "关闭"),
+        .init(key: "green", name: "绿幕"),
+        .init(key: "blue", name: "蓝幕"),
+        .init(key: "smoothness", name: "边缘羽化"),
+        .init(key: "spill", name: "去溢色")
+    ]
+    static let blushes: [EffectChoice] = [
+        .init(key: "", name: "关闭"),
+        .init(key: "peach", name: "日常"),
+        .init(key: "apricot", name: "甜橙"),
+        .init(key: "rose", name: "蔷薇"),
+        .init(key: "berry", name: "知性"),
+        .init(key: "sunburn", name: "冻伤"),
+        .init(key: "tipsy", name: "微醺")
+    ]
+    static let eyebrows: [EffectChoice] = [
+        .init(key: "", name: "关闭"),
+        .init(key: "natural", name: "自然"),
+        .init(key: "soft", name: "柔雾"),
+        .init(key: "wild", name: "野生"),
+        .init(key: "arch", name: "弯月"),
+        .init(key: "fine", name: "细挑"),
+        .init(key: "bold", name: "英气")
+    ]
+    static let eyeMakeups: [EffectChoice] = [
+        .init(key: "", name: "关闭"),
+        .init(key: "daily", name: "日常裸棕"),
+        .init(key: "sweet", name: "纯欲蜜桃"),
+        .init(key: "smoky", name: "轻烟熏"),
+        .init(key: "glam", name: "碎钻闪耀"),
+        .init(key: "cool", name: "清冷蓝灰"),
+        .init(key: "forest", name: "森系微醺"),
+        .init(key: "lens:amber_brown", name: "美瞳·琥珀"),
+        .init(key: "lens:milk_tea", name: "美瞳·奶咖"),
+        .init(key: "lens:mist_gray", name: "美瞳·冷灰"),
+        .init(key: "lens:hazel_gold", name: "美瞳·榛果"),
+        .init(key: "lens:ocean_blue", name: "美瞳·蓝灰"),
+        .init(key: "lens:olive_green", name: "美瞳·橄榄")
+    ]
+    static let stickers: [EffectChoice] = [
+        .init(key: "", name: "关闭"),
+        .init(key: "cat_ears", name: "猫耳"),
+        .init(key: "cyber_glasses", name: "赛博眼镜"),
+        .init(key: "star_bandaid", name: "星星创可贴"),
+        .init(key: "anchor_hud", name: "锚点 HUD")
+    ]
+    static let lowLights: [EffectChoice] = [
+        .init(key: "", name: "关闭"),
+        .init(key: "auto", name: "智能暗光"),
+        .init(key: "night", name: "夜播增强"),
+        .init(key: "backlit", name: "逆光补光")
+    ]
     static let skin = [EffectParameter(index: 0, name: "磨皮"), .init(index: 1, name: "美白"), .init(index: 2, name: "红润"),
-        .init(index: 38, name: "眼妆"),
+        .init(index: 38, name: "卧蚕"),
         .init(index: 28, name: "锐化"), .init(index: 29, name: "清晰"), .init(index: 30, name: "祛斑痘"),
         .init(index: 31, name: "亮眼"), .init(index: 32, name: "美牙"), .init(index: 33, name: "去黑眼圈"),
         .init(index: 34, name: "去法令纹"), .init(index: 35, name: "五官立体")]
@@ -70,7 +137,7 @@ struct EffectSnapshot: Equatable {
         var values = [Float](repeating: 0, count: 40)
         for parameter in Effects.skin + Effects.shape { values[parameter.index] = parameter.neutral }
         values[0] = 0.65; values[1] = 0.35; values[2] = 0.1
-        values[3] = 0.28; values[4] = 0.22; values[7] = 0.15; values[8] = 0.15; values[9] = 0.18
+        values[3] = 0.18; values[4] = 0.50; values[6] = 0.14; values[12] = 0.44
         values[10] = 0.18; values[11] = 0.10; values[14] = 0.14
         values[28] = 0.4; values[29] = 0.12; values[30] = 0.38; values[31] = 0.28
         values[33] = 0.45; values[34] = 0.35; values[35] = 0.28
@@ -80,7 +147,7 @@ struct EffectSnapshot: Equatable {
     static func malePreset() -> EffectSnapshot {
         var s = EffectSnapshot()
         s.values[0] = 0.65; s.values[1] = 0.35; s.values[2] = 0.12
-        s.values[3] = 0.24; s.values[4] = 0.16; s.values[7] = 0.15; s.values[8] = 0; s.values[9] = 0
+        s.values[3] = 0.14; s.values[4] = 0.36; s.values[6] = 0.08; s.values[7] = 0; s.values[8] = 0; s.values[9] = 0; s.values[12] = 0.5
         s.values[10] = 0.18; s.values[11] = 0; s.values[14] = 0.14
         s.values[28] = 0.22; s.values[29] = 0.06; s.values[30] = 0.48; s.values[31] = 0.28
         s.values[33] = 0.55; s.values[34] = 0.35; s.values[35] = 0.18; s.values[38] = 0.4
@@ -111,6 +178,26 @@ struct EffectSnapshot: Equatable {
     var lipstick = ""
     var lipstickAmounts: [String: Float] = [:]
     var lipstickAmount: Float { lipstickAmounts[lipstick] ?? 0.6 }
+    var blush = ""
+    var blushStrength: Float = 0.50
+    var eyebrow = ""
+    var eyebrowStrength: Float = 0.58
+    var eyeMakeup = ""
+    var eyeMakeupStrength: Float = 0.75
+    var sticker = ""
+    var anchorHud = false
+    var lowLight = ""
+    var lowLightStrength: Float = 1.0
+    var background = ""
+    var backgroundBlur: Float = 0.7
+    var studioLighting = ""
+    var studioLightingStrength: Float = 1.0
+    var chromaMode = ""
+    var chromaSimilarity: Float = 0.40
+    var chromaSmoothness: Float = 0.10
+    var chromaSpill: Float = 0.35
+    var maxFaces: Int = 2
+    var frameBudgetMs: Float = 0
     var original = false
     var sdkValues: [NSNumber] {
         var packed = values; packed[0] *= 6
@@ -126,27 +213,157 @@ final class EffectsStore: ObservableObject {
     @Published var category = 0
     @Published var selectedSkin = 0
     @Published var selectedShape = 3
+    @Published var chromaSubTab = 0
     let assets: URL
     let filters: [EffectChoice]
     let resourceError: String?
     var selectedIndex: Int { category == 0 ? selectedSkin : category == 1 ? selectedShape : category == 2 ? 36 : 37 }
     var currentParameter: EffectParameter? { (Effects.skin + Effects.shape).first { $0.index == selectedIndex } }
-    var currentTitle: String { category == 2 ? "妆容浓度" : category == 3 ? "滤镜" : category == 4 ? "口红" : currentParameter?.name ?? "强度" }
-    var amountEnabled: Bool { category < 2 || (category == 2 ? !snapshot.style.isEmpty : category == 3 ? !snapshot.filter.isEmpty : !snapshot.lipstick.isEmpty) }
+    var currentTitle: String {
+        switch category {
+        case 2: return "妆容浓度"
+        case 3: return "滤镜"
+        case 4: return "口红"
+        case 5: return "腮红强度"
+        case 6: return "眉毛强度"
+        case 7: return snapshot.eyeMakeup.hasPrefix("lens:") ? "美瞳强度" : "眼妆强度"
+        case 8: return "2D 贴纸"
+        case 9: return "暗光强度"
+        case 10: return "虚化强度"
+        case 11: return "追光强度"
+        case 12:
+            switch chromaSubTab {
+            case 1: return "绿幕相似度"
+            case 2: return "蓝幕相似度"
+            case 3: return "边缘羽化"
+            case 4: return "去溢色"
+            default: return "绿幕抠图"
+            }
+        default: return currentParameter?.name ?? "强度"
+        }
+    }
+    var amountEnabled: Bool {
+        switch category {
+        case 0, 1: return true
+        case 2: return !snapshot.style.isEmpty
+        case 3: return !snapshot.filter.isEmpty
+        case 4: return !snapshot.lipstick.isEmpty
+        case 5: return !snapshot.blush.isEmpty
+        case 6: return !snapshot.eyebrow.isEmpty
+        case 7: return !snapshot.eyeMakeup.isEmpty
+        case 8: return false
+        case 9: return !snapshot.lowLight.isEmpty
+        case 10: return snapshot.background == "blur"
+        case 11: return !snapshot.studioLighting.isEmpty
+        case 12: return !snapshot.chromaMode.isEmpty && chromaSubTab > 0
+        default: return false
+        }
+    }
+    var currentSliderValue: Float {
+        get {
+            switch category {
+            case 4: return snapshot.lipstickAmount
+            case 5: return snapshot.blushStrength
+            case 6: return snapshot.eyebrowStrength
+            case 7: return snapshot.eyeMakeupStrength
+            case 9: return snapshot.lowLightStrength
+            case 10: return snapshot.backgroundBlur
+            case 11: return snapshot.studioLightingStrength
+            case 12:
+                switch chromaSubTab {
+                case 3: return snapshot.chromaSmoothness
+                case 4: return snapshot.chromaSpill
+                default: return snapshot.chromaSimilarity
+                }
+            default: return snapshot.values[selectedIndex]
+            }
+        }
+        set {
+            let v = newValue.isFinite ? min(1, max(0, newValue)) : 0
+            switch category {
+            case 4: snapshot.lipstickAmounts[snapshot.lipstick] = v
+            case 5: snapshot.blushStrength = v
+            case 6: snapshot.eyebrowStrength = v
+            case 7: snapshot.eyeMakeupStrength = v
+            case 9: snapshot.lowLightStrength = v
+            case 10: snapshot.backgroundBlur = v
+            case 11: snapshot.studioLightingStrength = v
+            case 12:
+                switch chromaSubTab {
+                case 3: snapshot.chromaSmoothness = v
+                case 4: snapshot.chromaSpill = v
+                default: snapshot.chromaSimilarity = v
+                }
+            default: snapshot.setAmount(selectedIndex, v)
+            }
+        }
+    }
     var adjustedCount: Int { (Effects.skin + Effects.shape).filter { adjusted($0.index) }.count }
     func currentDefaults() -> EffectSnapshot { malePreset ? EffectSnapshot.malePreset() : EffectSnapshot() }
     func adjusted(_ index: Int) -> Bool { abs(snapshot.values[index] - currentDefaults().values[index]) > 0.005 }
+    var canRestoreCurrent: Bool {
+        if category < 2 { return adjusted(selectedIndex) }
+        if category == 12 && !snapshot.chromaMode.isEmpty && chromaSubTab > 0 {
+            let def = currentDefaults()
+            switch chromaSubTab {
+            case 3: return abs(snapshot.chromaSmoothness - def.chromaSmoothness) > 0.005
+            case 4: return abs(snapshot.chromaSpill - def.chromaSpill) > 0.005
+            default: return abs(snapshot.chromaSimilarity - def.chromaSimilarity) > 0.005
+            }
+        }
+        return false
+    }
     func displayValue() -> String {
-        let number = Int(((category == 4 ? snapshot.lipstickAmount : snapshot.values[selectedIndex]) * 100).rounded())
-        if currentParameter?.neutral == 0.5 {
+        guard amountEnabled else { return "—" }
+        let number = Int((currentSliderValue * 100).rounded())
+        if category < 2 && currentParameter?.neutral == 0.5 {
             let signed = number - 50
             return signed > 0 ? "+\(signed)" : "\(signed)"
         }
         return "\(number)"
     }
-    func restoreCurrent() { snapshot.values[selectedIndex] = currentDefaults().values[selectedIndex] }
-    func applyGenderPreset(_ male: Bool) { malePreset = male; snapshot = currentDefaults() }
-    func reset() { snapshot = currentDefaults(); selectedSkin = 0; selectedShape = 3 }
+    func restoreCurrent() {
+        let def = currentDefaults()
+        if category == 12 {
+            switch chromaSubTab {
+            case 3: snapshot.chromaSmoothness = def.chromaSmoothness
+            case 4: snapshot.chromaSpill = def.chromaSpill
+            default: snapshot.chromaSimilarity = def.chromaSimilarity
+            }
+        } else {
+            snapshot.values[selectedIndex] = def.values[selectedIndex]
+        }
+    }
+    func selectChroma(_ key: String) {
+        switch key {
+        case "":
+            snapshot.chromaMode = ""
+            chromaSubTab = 0
+        case "green":
+            snapshot.chromaMode = "green"
+            chromaSubTab = 1
+            if snapshot.background.isEmpty { snapshot.background = "studio" }
+        case "blue":
+            snapshot.chromaMode = "blue"
+            chromaSubTab = 2
+            if snapshot.background.isEmpty { snapshot.background = "studio" }
+        case "smoothness":
+            if snapshot.chromaMode.isEmpty {
+                snapshot.chromaMode = "green"
+                if snapshot.background.isEmpty { snapshot.background = "studio" }
+            }
+            chromaSubTab = 3
+        case "spill":
+            if snapshot.chromaMode.isEmpty {
+                snapshot.chromaMode = "green"
+                if snapshot.background.isEmpty { snapshot.background = "studio" }
+            }
+            chromaSubTab = 4
+        default: break
+        }
+    }
+    func applyGenderPreset(_ male: Bool) { malePreset = male; snapshot = currentDefaults(); chromaSubTab = 0 }
+    func reset() { snapshot = currentDefaults(); selectedSkin = 0; selectedShape = 3; chromaSubTab = 0 }
     init(bundle: Bundle = .main) {
         assets = (try? SampleSPMResources.assets.get()) ?? bundle.bundleURL.appendingPathComponent("Assets")
         filters = Effects.filters(at: assets)

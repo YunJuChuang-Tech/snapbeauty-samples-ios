@@ -31,9 +31,22 @@ final class BeautyPipeline {
                 if processor == nil { processor = try BeautyFrameProcessor(assets: assets.path, shaders: shaders.path) }
                 guard let processor else { throw CocoaError(.coderInvalidValue) }
                 let style = snapshot.values[36] > 0 && !snapshot.style.isEmpty ? snapshot.style : nil
+                processor.setBackground(snapshot.background.isEmpty ? nil : snapshot.background, blur: snapshot.backgroundBlur)
+                processor.setStudioLighting(snapshot.studioLighting.isEmpty ? nil : snapshot.studioLighting, strength: snapshot.studioLightingStrength)
+                processor.setChromaKey(snapshot.chromaMode.isEmpty ? nil : snapshot.chromaMode,
+                    similarity: snapshot.chromaSimilarity, smoothness: snapshot.chromaSmoothness, spill: snapshot.chromaSpill)
+                processor.setBlush(snapshot.blush.isEmpty ? nil : snapshot.blush, strength: snapshot.blushStrength)
+                processor.setEyebrow(snapshot.eyebrow.isEmpty ? nil : snapshot.eyebrow, strength: snapshot.eyebrowStrength)
+                processor.setEyeMakeup(snapshot.eyeMakeup.isEmpty ? nil : snapshot.eyeMakeup, strength: snapshot.eyeMakeupStrength)
+                processor.setSticker(snapshot.sticker.isEmpty ? nil : snapshot.sticker)
+                processor.setAnchorHudEnabled(snapshot.anchorHud)
+                processor.setLowLight(snapshot.lowLight.isEmpty ? nil : snapshot.lowLight, strength: snapshot.lowLightStrength)
+                processor.setFrameBudgetMs(snapshot.frameBudgetMs)
                 let output = try processor.process(input, values: snapshot.sdkValues, style: style,
-                    filter: snapshot.filter.isEmpty ? nil : snapshot.filter, maxFaces: 1)
-                return (output, "已识别 \(processor.faceCount) 人脸 · \(Int(processor.costMilliseconds)) ms")
+                    filter: snapshot.filter.isEmpty ? nil : snapshot.filter, maxFaces: snapshot.maxFaces)
+                let extra = processor.extraStatus
+                let prefix = extra.isEmpty ? "" : "\(extra) · "
+                return (output, "\(prefix)人脸 \(processor.faceCount)/\(processor.activeFaceLimit) · \(Int(processor.costMilliseconds)) ms · \(processor.backendSummary)")
             } catch {
                 processor = nil
                 let error = error as NSError
@@ -210,9 +223,11 @@ enum SampleSPMResources {
         let fm = FileManager.default
         let target = fm.temporaryDirectory.appendingPathComponent("snapbeauty-sample-" + UUID().uuidString, isDirectory: true)
         try fm.copyItem(at: SnapBeautyResources.assets, to: target)
-        for folder in ["makeup", "sample_makeup", "host-filters"] {
+        for folder in ["makeup", "sample_makeup", "host-filters", "vbg", "stickers"] {
             let source = Bundle.main.bundleURL.appendingPathComponent("Assets/" + folder, isDirectory: true)
-            try fm.copyItem(at: source, to: target.appendingPathComponent(folder, isDirectory: true))
+            if fm.fileExists(atPath: source.path) {
+                try fm.copyItem(at: source, to: target.appendingPathComponent(folder, isDirectory: true))
+            }
         }
         return target
     }

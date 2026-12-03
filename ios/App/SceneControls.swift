@@ -205,17 +205,34 @@ private struct PanelTop: PreferenceKey {
 struct EffectControls: View {
     @ObservedObject var effects: EffectsStore
     @State private var settingsPresented = false
+    private let categories = ["美肤", "美型", "妆容", "滤镜", "口红", "腮红", "眉毛", "眼妆", "贴纸", "暗光", "背景", "追光", "绿幕"]
     private var selectedID: String {
-        effects.category < 2 ? "parameter-\(effects.selectedIndex)" : effects.category == 2 ? "style-\(effects.snapshot.style)" : effects.category == 3 ? "filter-\(effects.snapshot.filter)" : "lipstick-\(effects.snapshot.lipstick)"
+        switch effects.category {
+        case 0, 1: return "parameter-\(effects.selectedIndex)"
+        case 2: return "style-\(effects.snapshot.style)"
+        case 3: return "filter-\(effects.snapshot.filter)"
+        case 4: return "lipstick-\(effects.snapshot.lipstick)"
+        case 5: return "blush-\(effects.snapshot.blush)"
+        case 6: return "eyebrow-\(effects.snapshot.eyebrow)"
+        case 7: return "eyemakeup-\(effects.snapshot.eyeMakeup)"
+        case 8: return "sticker-\(effects.snapshot.sticker)"
+        case 9: return "lowlight-\(effects.snapshot.lowLight)"
+        case 10: return "bg-\(effects.snapshot.background)"
+        case 11: return "studio-\(effects.snapshot.studioLighting)"
+        case 12:
+            let key = Effects.chromaKeys.indices.contains(effects.chromaSubTab) ? Effects.chromaKeys[effects.chromaSubTab].key : ""
+            return "chroma-\(key)"
+        default: return "parameter-0"
+        }
     }
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 6) {
                 Text(effects.currentTitle).font(.system(size: 11)).lineLimit(1).accessibilityIdentifier("effect-current-name")
-                Slider(value: Binding(get: { Double(effects.category == 4 ? effects.snapshot.lipstickAmount : effects.snapshot.values[effects.selectedIndex]) }, set: { if effects.category == 4 { effects.snapshot.lipstickAmounts[effects.snapshot.lipstick] = Float($0) } else { effects.snapshot.setAmount(effects.selectedIndex, Float($0)) } }), in: 0...1, step: 0.01)
+                Slider(value: Binding(get: { Double(effects.currentSliderValue) }, set: { effects.currentSliderValue = Float($0) }), in: 0...1, step: 0.01)
                     .accessibilityLabel("\(effects.currentTitle)强度").accessibilityIdentifier("effect-slider").disabled(!effects.amountEnabled)
                 Text(effects.displayValue()).font(.system(size: 12, design: .monospaced)).foregroundColor(accent).frame(width: 30, alignment: .trailing).accessibilityIdentifier("effect-amount")
-                if effects.category < 2 && effects.adjusted(effects.selectedIndex) {
+                if effects.canRestoreCurrent {
                     Button("恢复默认") { effects.restoreCurrent() }.font(.system(size: 10)).foregroundColor(.secondary)
                         .accessibilityLabel("\(effects.currentTitle)恢复默认").accessibilityIdentifier("restore-current")
                 }
@@ -223,23 +240,80 @@ struct EffectControls: View {
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 5) {
-                        if effects.category < 2 {
+                        switch effects.category {
+                        case 0, 1:
                             ForEach(effects.category == 0 ? Effects.skin : Effects.shape) { item in
                                 choice(item.name, id: "parameter-\(item.index)", selected: effects.selectedIndex == item.index, adjusted: effects.adjusted(item.index)) {
                                     if effects.category == 0 { effects.selectedSkin = item.index } else { effects.selectedShape = item.index }
                                 }
                             }
-                        } else if effects.category == 4 {
+                        case 2:
+                            ForEach(Effects.styles) { item in
+                                choice(item.name, id: "style-" + item.key, selected: effects.snapshot.style == item.key) {
+                                    effects.snapshot.selectStyle(item.key)
+                                }
+                            }
+                        case 3:
+                            ForEach(effects.filters) { item in
+                                choice(item.name, id: "filter-" + item.key, selected: effects.snapshot.filter == item.key) {
+                                    effects.snapshot.selectFilter(item.key)
+                                }
+                            }
+                        case 4:
                             ForEach([EffectChoice(key: "", name: "无")] + Effects.lipsticks.map(\.choice)) { item in
                                 choice(item.name, id: "lipstick-" + item.key, selected: effects.snapshot.lipstick == item.key) {
                                     effects.snapshot.lipstick = item.key
                                 }
                             }
-                        } else {
-                            ForEach(effects.category == 2 ? Effects.styles : effects.filters) { item in
-                                choice(item.name, id: (effects.category == 2 ? "style-" : "filter-") + item.key,
-                                       selected: (effects.category == 2 ? effects.snapshot.style : effects.snapshot.filter) == item.key) {
-                                    if effects.category == 2 { effects.snapshot.selectStyle(item.key) } else { effects.snapshot.selectFilter(item.key) }
+                        case 5:
+                            ForEach(Effects.blushes) { item in
+                                choice(item.name, id: "blush-" + item.key, selected: effects.snapshot.blush == item.key) {
+                                    effects.snapshot.blush = item.key
+                                }
+                            }
+                        case 6:
+                            ForEach(Effects.eyebrows) { item in
+                                choice(item.name, id: "eyebrow-" + item.key, selected: effects.snapshot.eyebrow == item.key) {
+                                    effects.snapshot.eyebrow = item.key
+                                }
+                            }
+                        case 7:
+                            ForEach(Effects.eyeMakeups) { item in
+                                choice(item.name, id: "eyemakeup-" + item.key, selected: effects.snapshot.eyeMakeup == item.key) {
+                                    effects.snapshot.eyeMakeup = item.key
+                                }
+                            }
+                        case 8:
+                            ForEach(Effects.stickers) { item in
+                                let isAnchor = item.key == "anchor_hud"
+                                choice(item.name, id: "sticker-" + item.key, selected: isAnchor ? effects.snapshot.anchorHud : effects.snapshot.sticker == item.key) {
+                                    if isAnchor { effects.snapshot.anchorHud.toggle() } else { effects.snapshot.sticker = item.key }
+                                }
+                            }
+                        case 9:
+                            ForEach(Effects.lowLights) { item in
+                                choice(item.name, id: "lowlight-" + item.key, selected: effects.snapshot.lowLight == item.key) {
+                                    effects.snapshot.lowLight = item.key
+                                }
+                            }
+                        case 10:
+                            ForEach(Effects.backgrounds) { item in
+                                choice(item.name, id: "bg-" + item.key, selected: effects.snapshot.background == item.key) {
+                                    effects.snapshot.background = item.key
+                                }
+                            }
+                        case 11:
+                            ForEach(Effects.studioLights) { item in
+                                choice(item.name, id: "studio-" + item.key, selected: effects.snapshot.studioLighting == item.key) {
+                                    effects.snapshot.studioLighting = item.key
+                                }
+                            }
+                        default:
+                            ForEach(Array(Effects.chromaKeys.enumerated()), id: \.offset) { idx, item in
+                                let picked = idx == effects.chromaSubTab
+                                let activeMode = !effects.snapshot.chromaMode.isEmpty && item.key == effects.snapshot.chromaMode && !picked
+                                choice(item.name, id: "chroma-" + item.key, selected: picked, adjusted: activeMode) {
+                                    effects.selectChroma(item.key)
                                 }
                             }
                         }
@@ -249,12 +323,16 @@ struct EffectControls: View {
                     .onAppear { proxy.scrollTo(selectedID, anchor: .center) }
             }.frame(height: 36)
             HStack(spacing: 4) {
-                HStack(spacing: 0) {
-                    ForEach(Array(["美肤", "美型", "妆容", "滤镜", "口红"].enumerated()), id: \.offset) { index, name in
-                        Button { effects.category = index } label: {
-                            Text(name).font(.system(size: 13, weight: effects.category == index ? .bold : .regular))
-                                .foregroundColor(effects.category == index ? accent : .secondary).frame(maxWidth: .infinity).frame(height: 32)
-                        }.accessibilityIdentifier("effect-category-\(index)").accessibilityAddTraits(effects.category == index ? .isSelected : [])
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 2) {
+                        ForEach(Array(categories.enumerated()), id: \.offset) { index, name in
+                            Button { effects.category = index } label: {
+                                Text(name).font(.system(size: 12, weight: effects.category == index ? .bold : .regular))
+                                    .lineLimit(1).fixedSize()
+                                    .foregroundColor(effects.category == index ? accent : .secondary)
+                                    .padding(.horizontal, 8).frame(height: 32)
+                            }.accessibilityIdentifier("effect-category-\(index)").accessibilityAddTraits(effects.category == index ? .isSelected : [])
+                        }
                     }
                 }
                 Button("人脸设置") { settingsPresented = true }.font(.system(size: 10)).foregroundColor(accent)
@@ -296,10 +374,22 @@ struct FaceSettings: View {
     var body: some View {
         NavigationView {
             Form {
-                Text("当前版本支持单人美颜。多人脸和处理预算暂不可调节。")
-                    .accessibilityIdentifier("single-face-support")
+                Section(header: Text("多人脸处理"), footer: Text("支持同时追踪与美颜 1–4 张人脸，需授权包含 multiface。")) {
+                    Picker("最大人脸数", selection: $effects.snapshot.maxFaces) {
+                        ForEach(1...4, id: \.self) { count in
+                            Text("\(count) 人").tag(count)
+                        }
+                    }.pickerStyle(.segmented).accessibilityIdentifier("max-faces-picker")
+                }
+                Section(header: Text("自适应帧预算"), footer: Text("设为「不限」时始终按最大人脸数处理；设定毫秒上限后超时将自动降级人数。")) {
+                    Picker("帧预算", selection: $effects.snapshot.frameBudgetMs) {
+                        Text("不限").tag(Float(0))
+                        Text("33 ms").tag(Float(33.3))
+                        Text("50 ms").tag(Float(50.0))
+                    }.pickerStyle(.segmented).accessibilityIdentifier("frame-budget-picker")
+                }
             }.navigationTitle("人脸设置").navigationBarTitleDisplayMode(.inline).toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } }
             }
         }
     }

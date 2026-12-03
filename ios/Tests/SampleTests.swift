@@ -10,7 +10,7 @@ final class SampleTests: XCTestCase {
     func testRemotePackageResources() throws {
         let root = try SampleSPMResources.assets.get()
         try EffectsStore.validateAssets(root)
-        XCTAssertEqual(BeautyFrameProcessor.sdkVersion(), "1.4.1")
+        XCTAssertEqual(BeautyFrameProcessor.sdkVersion(), "1.3.9")
         XCTAssertEqual(Effects.filters(at: root).count, 28) // original + 17 built in + 10 host filters
         XCTAssertEqual(((try? FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("host-filters/luts").path)) ?? []).count, 10)
         XCTAssertTrue(FileManager.default.fileExists(atPath: SnapBeautyResources.shaders.appendingPathComponent("snapbeauty.metallib").path))
@@ -89,6 +89,59 @@ final class SampleTests: XCTestCase {
         state.lipstick = "coral"; XCTAssertEqual(state.lipstickAmount, 0.3)
         state.lipstick = ""; XCTAssertEqual(state.sdkValues[44].floatValue, 0)
         XCTAssertEqual(state.style, EffectSnapshot().style)
+    }
+
+    func testStudioLightingPresetAndStrengthState() {
+        let effects = EffectsStore()
+        XCTAssertEqual(Effects.studioLights.map(\.key), ["", "studio_key", "cinematic_cool", "color_pop"])
+        effects.category = 11
+        XCTAssertFalse(effects.amountEnabled)
+        XCTAssertEqual(effects.displayValue(), "—")
+        effects.snapshot.studioLighting = "studio_key"
+        XCTAssertTrue(effects.amountEnabled)
+        XCTAssertEqual(effects.displayValue(), "100")
+        effects.snapshot.studioLightingStrength = 0.65
+        XCTAssertEqual(effects.displayValue(), "65")
+        effects.reset()
+        XCTAssertEqual(effects.snapshot.studioLighting, "")
+        XCTAssertEqual(effects.snapshot.studioLightingStrength, 1.0, accuracy: 0.0001)
+    }
+
+    func testSubMakeupStickerLowLightAndChromaKeyState() {
+        let effects = EffectsStore()
+        effects.category = 5
+        XCTAssertFalse(effects.amountEnabled)
+        effects.snapshot.blush = "rose"
+        XCTAssertTrue(effects.amountEnabled)
+        XCTAssertEqual(effects.displayValue(), "50")
+        effects.category = 6
+        effects.snapshot.eyebrow = "soft"
+        XCTAssertEqual(effects.displayValue(), "58")
+        effects.category = 7
+        effects.snapshot.eyeMakeup = "sweet"
+        XCTAssertEqual(effects.currentTitle, "眼妆强度")
+        effects.snapshot.eyeMakeup = "lens:ocean_blue"
+        XCTAssertEqual(effects.currentTitle, "美瞳强度")
+        effects.category = 8
+        effects.snapshot.sticker = "cat_ears"
+        effects.snapshot.anchorHud = true
+        XCTAssertFalse(effects.amountEnabled)
+        effects.category = 9
+        effects.snapshot.lowLight = "auto"
+        XCTAssertTrue(effects.amountEnabled)
+        effects.category = 12
+        effects.selectChroma("blue")
+        XCTAssertEqual(effects.snapshot.chromaMode, "blue")
+        XCTAssertEqual(effects.snapshot.background, "studio")
+        XCTAssertTrue(effects.amountEnabled)
+        effects.reset()
+        XCTAssertEqual(effects.snapshot.blush, "")
+        XCTAssertEqual(effects.snapshot.eyebrow, "")
+        XCTAssertEqual(effects.snapshot.eyeMakeup, "")
+        XCTAssertEqual(effects.snapshot.sticker, "")
+        XCTAssertFalse(effects.snapshot.anchorHud)
+        XCTAssertEqual(effects.snapshot.lowLight, "")
+        XCTAssertEqual(effects.snapshot.chromaMode, "")
     }
 
     func testAndroidControlSelectionRestoreAndSignedValues() {
@@ -185,7 +238,7 @@ final class SampleTests: XCTestCase {
         let original = rows(input)
         let processor = try XCTUnwrap(BeautyFrameProcessor(assets: try SampleSPMResources.assets.get().path,
             shaders: SnapBeautyResources.shaders.path))
-        XCTAssertEqual(BeautyFrameProcessor.sdkVersion(), "1.4.1")
+        XCTAssertEqual(BeautyFrameProcessor.sdkVersion(), "1.3.9")
         XCTAssertThrowsError(try processor.process(input, values: EffectSnapshot().sdkValues, style: nil, filter: nil, maxFaces: 4))
         var neutral = EffectSnapshot()
         for item in Effects.skin + Effects.shape { neutral.values[item.index] = item.neutral }
