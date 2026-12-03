@@ -14,7 +14,7 @@ from pathlib import Path
 
 IOS = Path(__file__).resolve().parents[1]
 LOCAL = IOS / ".local"
-VERSIONS = {"TXLiteAVSDK_TRTC": "13.5.21355", "AgoraRtcEngine_iOS": "4.6.4", "AgoraInfra_iOS": "1.3.5", "ZegoExpressEngine": "3.25.0"}
+VERSIONS = {"TXLiteAVSDK_TRTC": "13.5.21355", "AgoraRtcEngine_iOS": "4.6.4", "AgoraInfra_iOS": "1.4.3", "ZegoExpressEngine": "3.25.0"}
 WANTED = {"TXLiteAVSDK_TRTC", "TXSoundTouch", "TXFFmpeg", "AgoraRtcKit", "Agorafdkaac", "Agoraffmpeg", "AgoraSoundTouch", "video_dec", "aosl", "ZegoExpressEngine"}
 
 
@@ -106,7 +106,7 @@ def project():
         deps.append({"sdk": framework + ".framework"})
     for library in ["libc++.tbd", "libz.tbd", "libsqlite3.tbd", "libresolv.tbd"]:
         deps.append({"sdk": library})
-    spec = {"name": "SnapBeautySamples", "packages": {"SnapBeautySDK": {"url": "https://github.com/YunJuChuang-Tech/snapbeauty-ios-sdk.git", "exactVersion": "1.3.9"}}, "options": {"deploymentTarget": {"iOS": "15.0"}},
+    spec = {"name": "SnapBeautySamples", "packages": {"SnapBeautySDK": {"url": "https://github.com/YunJuChuang-Tech/snapbeauty-ios-sdk.git", "exactVersion": "1.4.3"}}, "options": {"deploymentTarget": {"iOS": "15.0"}},
         "settings": {"base": {"SWIFT_VERSION": "5.0", "CLANG_CXX_LANGUAGE_STANDARD": "c++17", "IPHONEOS_DEPLOYMENT_TARGET": "15.0", "ENABLE_BITCODE": "NO"}},
         "targets": {"SnapBeautySamples": {"type": "application", "platform": "iOS",
             "sources": [{"path": "App"}, {"path": "Bridge"}, {"path": ".local/HostAssets/Assets", "type": "folder", "buildPhase": "resources"}],
