@@ -137,7 +137,7 @@ struct EffectSnapshot: Equatable {
         var values = [Float](repeating: 0, count: 40)
         for parameter in Effects.skin + Effects.shape { values[parameter.index] = parameter.neutral }
         values[0] = 0.65; values[1] = 0.35; values[2] = 0.1
-        values[3] = 0.18; values[4] = 0.22; values[6] = 0.14; values[12] = 0.44
+        values[3] = 0.28; values[4] = 0.22; values[7] = 0.15; values[8] = 0.15; values[9] = 0.18
         values[10] = 0.18; values[11] = 0.10; values[14] = 0.14
         values[28] = 0.4; values[29] = 0.12; values[30] = 0.38; values[31] = 0.28
         values[33] = 0.45; values[34] = 0.35; values[35] = 0.28
@@ -147,7 +147,7 @@ struct EffectSnapshot: Equatable {
     static func malePreset() -> EffectSnapshot {
         var s = EffectSnapshot()
         s.values[0] = 0.65; s.values[1] = 0.35; s.values[2] = 0.12
-        s.values[3] = 0.14; s.values[4] = 0.16; s.values[6] = 0.08; s.values[7] = 0; s.values[8] = 0; s.values[9] = 0; s.values[12] = 0.5
+        s.values[3] = 0.24; s.values[4] = 0.16; s.values[7] = 0.15; s.values[8] = 0; s.values[9] = 0; s.values[12] = 0.5
         s.values[10] = 0.18; s.values[11] = 0; s.values[14] = 0.14
         s.values[28] = 0.22; s.values[29] = 0.06; s.values[30] = 0.48; s.values[31] = 0.28
         s.values[33] = 0.55; s.values[34] = 0.35; s.values[35] = 0.18; s.values[38] = 0.4
