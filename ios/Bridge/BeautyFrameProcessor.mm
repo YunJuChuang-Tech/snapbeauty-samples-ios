@@ -42,6 +42,7 @@
     BOOL _anchorHudEnabled;
     BOOL _anchorApplied;
     NSString *_anchorSummary;
+    NSString *_handSummary;
     NSString *_lowLightKey;
     float _lowLightStrength;
     BOOL _lowLightApplied;
@@ -88,6 +89,7 @@
 - (double)costMilliseconds { return _cost; }
 - (NSString *)extraStatus {
     NSMutableArray<NSString *> *parts = [NSMutableArray array];
+    if (_anchorHudEnabled && _handSummary.length > 0) [parts addObject:_handSummary];
     if (_anchorHudEnabled && _anchorSummary.length > 0) [parts addObject:_anchorSummary];
     if ([_chromaMode isEqualToString:@"green"]) [parts addObject:@"绿幕"];
     else if ([_chromaMode isEqualToString:@"blue"]) [parts addObject:@"蓝幕"];
@@ -429,11 +431,32 @@
     _stickerId = [normalized copy];
     [self applyStickerToEngine];
 }
+static NSString *SBHandGestureLabel(SnapBeautyHandGesture g) {
+    switch (g) {
+        case SnapBeautyHandGestureFingerHeart: return @"单手比心";
+        case SnapBeautyHandGestureTwoHandHeart: return @"双手大心";
+        case SnapBeautyHandGestureVictory: return @"比耶";
+        case SnapBeautyHandGestureThumbsUp: return @"点赞";
+        case SnapBeautyHandGestureOk: return @"OK";
+        case SnapBeautyHandGestureOpenPalm: return @"张手";
+        case SnapBeautyHandGestureFist: return @"握拳";
+        case SnapBeautyHandGesturePointUp: return @"单指";
+        case SnapBeautyHandGestureLoveYou: return @"爱你";
+        case SnapBeautyHandGestureSixSixSix: return @"666";
+        case SnapBeautyHandGesturePistol: return @"比枪";
+        case SnapBeautyHandGestureFistPalm: return @"抱拳";
+        case SnapBeautyHandGestureNamaste: return @"合十";
+        case SnapBeautyHandGestureNone:
+        default: return @"常态";
+    }
+}
 - (void)applyAnchorListenerToEngine {
     if (!_engine) return;
     if (!_anchorHudEnabled) {
         _anchorSummary = @"";
+        _handSummary = @"";
         [_engine setFaceAnchorListener:nil];
+        [_engine setHandAnchorListener:nil];
     } else {
         __weak BeautyFrameProcessor *weakSelf = self;
         [_engine setFaceAnchorListener:^(NSArray<SnapBeautyFaceAnchor *> *anchors) {
@@ -451,6 +474,27 @@
             NSString *flagText = flags.count > 0 ? [flags componentsJoinedByString:@"/"] : @"常态";
             strongSelf->_anchorSummary = [NSString stringWithFormat:@"Y%.0f° P%.0f° R%.0f° %@",
                                           roundf(f.yaw), roundf(f.pitch), roundf(f.roll), flagText];
+        }];
+        [_engine setHandAnchorListener:^(NSArray<SnapBeautyHandAnchor *> *hands) {
+            BeautyFrameProcessor *strongSelf = weakSelf;
+            if (!strongSelf) return;
+            if (hands.count == 0) {
+                strongSelf->_handSummary = @"手势:无";
+                return;
+            }
+            NSMutableArray<NSString *> *items = [NSMutableArray arrayWithCapacity:hands.count];
+            for (SnapBeautyHandAnchor *h in hands) {
+                NSString *side = h.handedness == SnapBeautyHandednessLeft ? @"L"
+                    : (h.handedness == SnapBeautyHandednessRight ? @"R" : @"?");
+                if (h.gesture != SnapBeautyHandGestureNone) {
+                    [items addObject:[NSString stringWithFormat:@"%@:%@%.0f%%",
+                                      side, SBHandGestureLabel(h.gesture), roundf(h.gestureConfidence * 100.f)]];
+                } else {
+                    [items addObject:[NSString stringWithFormat:@"%@:手", side]];
+                }
+            }
+            strongSelf->_handSummary = [NSString stringWithFormat:@"手(%lu) %@",
+                                        (unsigned long)hands.count, [items componentsJoinedByString:@"/"]];
         }];
     }
     _anchorApplied = YES;

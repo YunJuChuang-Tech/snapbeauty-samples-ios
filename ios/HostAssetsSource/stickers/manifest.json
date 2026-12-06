@@ -1,0 +1,375 @@
+{
+  "schema": 1,
+  "packs": [
+    {
+      "id": "cat_ears",
+      "version": "1.0.0",
+      "name": "萌系猫耳",
+      "category": "face",
+      "description": "动态抖动毛绒猫耳头箍与贴面粉鼻胡须",
+      "preview": "cat_ears/preview.png",
+      "triggers": [
+        "always"
+      ],
+      "layerCount": 2,
+      "frameCount": 13,
+      "bytes": 483893,
+      "configSha256": "d43a659745a2dd4376ca9643224e3bb4ceac337a90d820bfbb4f2cc6e3642203"
+    },
+    {
+      "id": "cyber_glasses",
+      "version": "1.0.0",
+      "name": "赛博眼镜",
+      "category": "face",
+      "description": "双色霓虹墨镜，眨眼触发镜片扫光动画",
+      "preview": "cyber_glasses/preview.png",
+      "triggers": [
+        "always",
+        "blink"
+      ],
+      "layerCount": 2,
+      "frameCount": 11,
+      "bytes": 107356,
+      "configSha256": "06b2bcf0b1e2ed1d5ef40a62a1a11cbf509414c44f83058ebe35eb17bdad23b3"
+    },
+    {
+      "id": "star_bandaid",
+      "version": "1.0.0",
+      "name": "星星创可贴",
+      "category": "face",
+      "description": "双颊贴面创可贴与爱心，张嘴触发彩虹喷泉及闪星边框",
+      "preview": "star_bandaid/preview.png",
+      "triggers": [
+        "always",
+        "mouth_open"
+      ],
+      "layerCount": 4,
+      "frameCount": 22,
+      "bytes": 247444,
+      "configSha256": "bdd33da20b3030807b8d580d8c0a0c670db153526beaf82261ddb988ab2ecb7f"
+    },
+    {
+      "id": "bunny_crown",
+      "version": "1.0.0",
+      "name": "兔耳皇冠",
+      "category": "face",
+      "description": "摇曳长兔耳与镶钻金冠，点头触发钻星光环",
+      "preview": "bunny_crown/preview.png",
+      "triggers": [
+        "always",
+        "head_nod"
+      ],
+      "layerCount": 2,
+      "frameCount": 22,
+      "bytes": 398612,
+      "configSha256": "d63f50a0629d062c0569eadbe54d0f5770f6f6deedb95f73ccb41863fad0f347"
+    },
+    {
+      "id": "angel_halo",
+      "version": "1.0.0",
+      "name": "天使光环",
+      "category": "face",
+      "description": "悬浮暖金圣洁光环与脸颊珠光星芒",
+      "preview": "angel_halo/preview.png",
+      "triggers": [
+        "always"
+      ],
+      "layerCount": 3,
+      "frameCount": 14,
+      "bytes": 522296,
+      "configSha256": "e449434c7f2143a3d2f95562f398d291f3b8248cc7e8fa377cf8a1e34cebdccb"
+    },
+    {
+      "id": "peach_freckles",
+      "version": "1.0.0",
+      "name": "蜜桃雀斑",
+      "category": "face",
+      "description": "正片叠底自然元气雀斑、水蜜桃贴面与张嘴吹泡泡",
+      "preview": "peach_freckles/preview.png",
+      "triggers": [
+        "always",
+        "mouth_open"
+      ],
+      "layerCount": 3,
+      "frameCount": 14,
+      "bytes": 141304,
+      "configSha256": "87f0fcfc533bbc0ac388133ee76d684095b2251700bc00c79a9ef3b00a86dbb2"
+    },
+    {
+      "id": "fox_spirit",
+      "version": "1.0.0",
+      "name": "九尾狐耳",
+      "category": "face",
+      "description": "摇曳赤焰九尾狐耳与眉心红金仙纹",
+      "preview": "fox_spirit/preview.png",
+      "triggers": [
+        "always"
+      ],
+      "layerCount": 2,
+      "frameCount": 13,
+      "bytes": 687303,
+      "configSha256": "b0024e63523d8a5b50ae527b39e24265bfb45e6566ed26180629d5d7e91f8790"
+    },
+    {
+      "id": "devil_horns",
+      "version": "1.0.0",
+      "name": "小恶魔角",
+      "category": "face",
+      "description": "暗红立体恶魔角与脸颊蝠翼纹，眨眼触发闪电火花",
+      "preview": "devil_horns/preview.png",
+      "triggers": [
+        "always",
+        "blink"
+      ],
+      "layerCount": 4,
+      "frameCount": 20,
+      "bytes": 471036,
+      "configSha256": "e8ea0b56d66a36e7d410b66fea011cbd3ce94473b7c409b2c78924bb79919501"
+    },
+    {
+      "id": "butterfly_crown",
+      "version": "1.0.0",
+      "name": "蝴蝶花环",
+      "category": "face",
+      "description": "金粉花环与振翅灵蝶，点头触发花瓣雨",
+      "preview": "butterfly_crown/preview.png",
+      "triggers": [
+        "always",
+        "head_nod"
+      ],
+      "layerCount": 2,
+      "frameCount": 22,
+      "bytes": 371937,
+      "configSha256": "e0eb26dded0609312812c1574be232beea2b36ab6c85b47d2bea02e48ee19c0f"
+    },
+    {
+      "id": "pixel_shades",
+      "version": "1.0.0",
+      "name": "像素墨镜",
+      "category": "face",
+      "description": "复古 8-bit 像素墨镜扫光，眨眼触发酷炫镜片闪星",
+      "preview": "pixel_shades/preview.png",
+      "triggers": [
+        "always",
+        "blink"
+      ],
+      "layerCount": 2,
+      "frameCount": 18,
+      "bytes": 20917,
+      "configSha256": "169ab12d9a6a640d7ce48d0eb4bcf0f33f7b929ce10f98f39bdfbafe7bc02232"
+    },
+    {
+      "id": "panda_hood",
+      "version": "1.0.0",
+      "name": "国宝熊猫",
+      "category": "face",
+      "description": "软萌熊猫圆耳、黑鼻头与竹叶腮红，张嘴触发翠竹星闪",
+      "preview": "panda_hood/preview.png",
+      "triggers": [
+        "always",
+        "mouth_open"
+      ],
+      "layerCount": 5,
+      "frameCount": 21,
+      "bytes": 217570,
+      "configSha256": "389dd9cb9afaecacbefaf190fe9430f8cbbec2b65d5609065fc9b38d0ca19d36"
+    },
+    {
+      "id": "sakura_fairy",
+      "version": "1.0.0",
+      "name": "樱花仙子",
+      "category": "face",
+      "description": "眉心樱花花钿与双颊落樱贴纸，张嘴触发满屏樱花雨",
+      "preview": "sakura_fairy/preview.png",
+      "triggers": [
+        "always",
+        "mouth_open"
+      ],
+      "layerCount": 4,
+      "frameCount": 15,
+      "bytes": 53231,
+      "configSha256": "c7c8452cbc8191d105fe1feb4d37b00ea7361f1b2fb65c28360f66765abf2b09"
+    },
+    {
+      "id": "heart_bloom",
+      "version": "1.0.0",
+      "name": "比心绽放",
+      "category": "gesture",
+      "description": "单手比心或双手大心触发粉金爱心波纹绽放",
+      "preview": "heart_bloom/preview.png",
+      "triggers": [
+        "gesture_heart",
+        "gesture_two_hand_heart"
+      ],
+      "layerCount": 2,
+      "frameCount": 24,
+      "bytes": 813312,
+      "configSha256": "4fc43ce5269d691b097cc4945fae1a71d479031ffe4897fa8dbe1060f52af8c7"
+    },
+    {
+      "id": "victory_stars",
+      "version": "1.0.0",
+      "name": "比耶星闪",
+      "category": "gesture",
+      "description": "比耶（V 字）手势触发霓虹彩星旋转爆闪",
+      "preview": "victory_stars/preview.png",
+      "triggers": [
+        "gesture_victory"
+      ],
+      "layerCount": 1,
+      "frameCount": 12,
+      "bytes": 430097,
+      "configSha256": "5be93871395c5507808968be3af8b3fd62760deee2a643c807ba7b1113ad8824"
+    },
+    {
+      "id": "thumbs_trophy",
+      "version": "1.0.0",
+      "name": "金赞光环",
+      "category": "gesture",
+      "description": "点赞手势触发金色放射光环与星辉勋章",
+      "preview": "thumbs_trophy/preview.png",
+      "triggers": [
+        "gesture_thumbs_up"
+      ],
+      "layerCount": 1,
+      "frameCount": 10,
+      "bytes": 518075,
+      "configSha256": "88693ed99228902edd00de0fcde44e0dcc2a5b80a5b88783aed3a68f6f1a30f0"
+    },
+    {
+      "id": "ok_portal",
+      "version": "1.0.0",
+      "name": "OK 彩虹圈",
+      "category": "gesture",
+      "description": "OK 手势在指环中心绽放旋转霓虹彩虹魔法圈",
+      "preview": "ok_portal/preview.png",
+      "triggers": [
+        "gesture_ok"
+      ],
+      "layerCount": 1,
+      "frameCount": 12,
+      "bytes": 536719,
+      "configSha256": "a8e968eede08233639892954fac426cfcaed16ddc01dfce39b2d84d388488104"
+    },
+    {
+      "id": "palm_magic",
+      "version": "1.0.0",
+      "name": "掌心法阵",
+      "category": "gesture",
+      "description": "张开手掌在掌心展开青紫发光旋转魔法星阵",
+      "preview": "palm_magic/preview.png",
+      "triggers": [
+        "gesture_palm"
+      ],
+      "layerCount": 1,
+      "frameCount": 12,
+      "bytes": 967435,
+      "configSha256": "52abc6007a3c21a1bf4fef9ff5e6af1b7b8526cffa29c8da64ec75230d4d2610"
+    },
+    {
+      "id": "power_burst",
+      "version": "1.0.0",
+      "name": "能量重拳",
+      "category": "gesture",
+      "description": "握拳触发炽焰冲击波与闪电能量脉冲",
+      "preview": "power_burst/preview.png",
+      "triggers": [
+        "gesture_fist"
+      ],
+      "layerCount": 1,
+      "frameCount": 10,
+      "bytes": 445802,
+      "configSha256": "bf145d55e19d3233ba93267c8a99d77496c6fe6f4832b9ee27652369d1bab1fe"
+    },
+    {
+      "id": "magic_wand",
+      "version": "1.0.0",
+      "name": "指尖星尘",
+      "category": "gesture",
+      "description": "单指指上在食指尖点亮流星魔法星尘",
+      "preview": "magic_wand/preview.png",
+      "triggers": [
+        "gesture_point"
+      ],
+      "layerCount": 1,
+      "frameCount": 12,
+      "bytes": 370836,
+      "configSha256": "6a2f61839074fae4d257098ca0623d0bac710302253117e5e1d0a9512c2eb004"
+    },
+    {
+      "id": "rock_neon",
+      "version": "1.0.0",
+      "name": "摇滚霓虹",
+      "category": "gesture",
+      "description": "爱你/摇滚手势触发霓虹闪电与跃动音符特效",
+      "preview": "rock_neon/preview.png",
+      "triggers": [
+        "gesture_love"
+      ],
+      "layerCount": 1,
+      "frameCount": 12,
+      "bytes": 232976,
+      "configSha256": "25352907a8f442114c185f586aea5d5d0e5fe01896d4cf100f8703c597d9264c"
+    },
+    {
+      "id": "six_fireworks",
+      "version": "1.0.0",
+      "name": "666 烟花",
+      "category": "gesture",
+      "description": "比出 666 手势触发，霓虹 666 徽章与炫彩烟花绽放",
+      "preview": "six_fireworks/preview.png",
+      "triggers": [
+        "gesture_666"
+      ],
+      "layerCount": 1,
+      "frameCount": 12,
+      "bytes": 429221,
+      "configSha256": "2c27e1ffbd7f4fff1b1e75c65e4f6cd6223b0c7fbee2161e17ed1e7923c41a8a"
+    },
+    {
+      "id": "finger_laser",
+      "version": "1.0.0",
+      "name": "指尖激光",
+      "category": "gesture",
+      "description": "比枪（8）手势触发，科幻能量准星与冲击波从食指尖爆发",
+      "preview": "finger_laser/preview.png",
+      "triggers": [
+        "gesture_pistol"
+      ],
+      "layerCount": 1,
+      "frameCount": 12,
+      "bytes": 471056,
+      "configSha256": "c36a6414676a82757f6c1a9c40830d451f59f44d9c25f855b590d805d3414550"
+    },
+    {
+      "id": "gongshou_fortune",
+      "version": "1.0.0",
+      "name": "抱拳恭喜",
+      "category": "gesture",
+      "description": "双手抱拳作揖触发，喜庆红金元宝光环与星芒祝福",
+      "preview": "gongshou_fortune/preview.png",
+      "triggers": [
+        "gesture_fist_palm"
+      ],
+      "layerCount": 1,
+      "frameCount": 12,
+      "bytes": 665338,
+      "configSha256": "ce9cf699fbcaa60a413a59b4ff9ad0dea19070ce8d33b0dfa4244ba4f5f90708"
+    },
+    {
+      "id": "namaste_lotus",
+      "version": "1.0.0",
+      "name": "合十莲光",
+      "category": "gesture",
+      "description": "双手合十触发，璀璨金粉莲花与圣洁星芒光环绽放",
+      "preview": "namaste_lotus/preview.png",
+      "triggers": [
+        "gesture_namaste"
+      ],
+      "layerCount": 1,
+      "frameCount": 12,
+      "bytes": 744596,
+      "configSha256": "3ce886fff54f2efe5f4ca98a0ff1d1d7ae6b37379eb55e393b733b33e8a0beb4"
+    }
+  ]
+}

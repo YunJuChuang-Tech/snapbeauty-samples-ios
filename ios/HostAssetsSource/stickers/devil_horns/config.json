@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "id": "devil_horns",
+  "version": "1.0.0",
+  "name": "小恶魔角",
+  "category": "face",
+  "description": "暗红立体恶魔角与脸颊蝠翼纹，眨眼触发闪电火花",
+  "preview": "preview.png",
+  "triggers": [
+    "always",
+    "blink"
+  ],
+  "maxFaces": 4,
+  "layers": [
+    {
+      "name": "left_cheek_wing",
+      "slot": "pre_warp",
+      "anchor": "left_cheek",
+      "offset": [
+        0.02,
+        -0.02
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scaleBy": "face_width",
+      "scale": 0.22,
+      "followRoll": true,
+      "followYawPitch": true,
+      "fps": 1,
+      "loop": true,
+      "trigger": "always",
+      "frames": [
+        "frames/cheek_wing.png"
+      ]
+    },
+    {
+      "name": "right_cheek_wing",
+      "slot": "pre_warp",
+      "anchor": "right_cheek",
+      "offset": [
+        -0.02,
+        -0.02
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scaleBy": "face_width",
+      "scale": 0.22,
+      "followRoll": true,
+      "followYawPitch": true,
+      "fps": 1,
+      "loop": true,
+      "trigger": "always",
+      "frames": [
+        "frames/cheek_wing.png"
+      ]
+    },
+    {
+      "name": "horns",
+      "slot": "post_warp",
+      "anchor": "forehead_top",
+      "offset": [
+        0.0,
+        -0.08
+      ],
+      "pivot": [
+        0.5,
+        0.86
+      ],
+      "scaleBy": "face_width",
+      "scale": 1.44,
+      "followRoll": true,
+      "followYawPitch": true,
+      "fps": 14,
+      "loop": true,
+      "trigger": "always",
+      "frames": [
+        "frames/horns_00.png",
+        "frames/horns_01.png",
+        "frames/horns_02.png",
+        "frames/horns_03.png",
+        "frames/horns_04.png",
+        "frames/horns_05.png",
+        "frames/horns_06.png",
+        "frames/horns_07.png",
+        "frames/horns_08.png",
+        "frames/horns_09.png"
+      ]
+    },
+    {
+      "name": "blink_lightning",
+      "slot": "post_warp",
+      "anchor": "eyes_center",
+      "offset": [
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scaleBy": "eye_distance",
+      "scale": 2.9,
+      "followRoll": true,
+      "followYawPitch": true,
+      "fps": 22,
+      "loop": false,
+      "trigger": "blink",
+      "frames": [
+        "frames/blink_spark_00.png",
+        "frames/blink_spark_01.png",
+        "frames/blink_spark_02.png",
+        "frames/blink_spark_03.png",
+        "frames/blink_spark_04.png",
+        "frames/blink_spark_05.png",
+        "frames/blink_spark_06.png",
+        "frames/blink_spark_07.png"
+      ]
+    }
+  ]
+}

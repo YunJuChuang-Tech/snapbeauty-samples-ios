@@ -117,7 +117,7 @@ final class SceneSession: ObservableObject {
             let sender = self.lock.locked { self.active && self.frameGeneration == frameToken ? self.transport : nil }
             sender?.send(output, timestamp: timestamp)
             let now = ProcessInfo.processInfo.systemUptime
-            let updateStatus = now - self.lastStatusTime > 0.5
+            let updateStatus = now - self.lastStatusTime > 0.25
             if updateStatus { self.lastStatusTime = now }
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.lock.locked({ self.active && self.frameGeneration == frameToken }) else { return }

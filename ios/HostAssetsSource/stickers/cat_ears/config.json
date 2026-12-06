@@ -1,6 +1,14 @@
 {
   "schema": 1,
   "id": "cat_ears",
+  "version": "1.0.0",
+  "name": "萌系猫耳",
+  "category": "face",
+  "description": "动态抖动毛绒猫耳头箍与贴面粉鼻胡须",
+  "preview": "preview.png",
+  "triggers": [
+    "always"
+  ],
   "maxFaces": 4,
   "layers": [
     {

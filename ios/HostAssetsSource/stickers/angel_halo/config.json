@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "id": "angel_halo",
+  "version": "1.0.0",
+  "name": "天使光环",
+  "category": "face",
+  "description": "悬浮暖金圣洁光环与脸颊珠光星芒",
+  "preview": "preview.png",
+  "triggers": [
+    "always"
+  ],
+  "maxFaces": 4,
+  "layers": [
+    {
+      "name": "left_cheek_star",
+      "slot": "pre_warp",
+      "anchor": "left_cheek",
+      "offset": [
+        0.02,
+        -0.02
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scaleBy": "face_width",
+      "scale": 0.22,
+      "followRoll": true,
+      "followYawPitch": true,
+      "fps": 1,
+      "loop": true,
+      "trigger": "always",
+      "frames": [
+        "frames/cheek_star.png"
+      ]
+    },
+    {
+      "name": "right_cheek_star",
+      "slot": "pre_warp",
+      "anchor": "right_cheek",
+      "offset": [
+        -0.02,
+        -0.02
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scaleBy": "face_width",
+      "scale": 0.22,
+      "followRoll": true,
+      "followYawPitch": true,
+      "fps": 1,
+      "loop": true,
+      "trigger": "always",
+      "frames": [
+        "frames/cheek_star.png"
+      ]
+    },
+    {
+      "name": "golden_halo",
+      "slot": "post_warp",
+      "anchor": "forehead_top",
+      "offset": [
+        0.0,
+        -0.36
+      ],
+      "pivot": [
+        0.5,
+        0.8
+      ],
+      "scaleBy": "face_width",
+      "scale": 1.38,
+      "followRoll": true,
+      "followYawPitch": true,
+      "fps": 16,
+      "loop": true,
+      "trigger": "always",
+      "frames": [
+        "frames/halo_00.png",
+        "frames/halo_01.png",
+        "frames/halo_02.png",
+        "frames/halo_03.png",
+        "frames/halo_04.png",
+        "frames/halo_05.png",
+        "frames/halo_06.png",
+        "frames/halo_07.png",
+        "frames/halo_08.png",
+        "frames/halo_09.png",
+        "frames/halo_10.png",
+        "frames/halo_11.png"
+      ]
+    }
+  ]
+}

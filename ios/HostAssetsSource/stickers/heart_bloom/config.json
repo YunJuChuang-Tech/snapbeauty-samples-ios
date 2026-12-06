@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "heart_bloom",
+  "version": "1.0.0",
+  "name": "比心绽放",
+  "category": "gesture",
+  "description": "单手比心或双手大心触发粉金爱心波纹绽放",
+  "preview": "preview.png",
+  "triggers": [
+    "gesture_heart",
+    "gesture_two_hand_heart"
+  ],
+  "maxFaces": 4,
+  "layers": [
+    {
+      "name": "finger_heart_pop",
+      "slot": "post_warp",
+      "anchor": "hand_heart_center",
+      "offset": [
+        0.0,
+        -0.32
+      ],
+      "pivot": [
+        0.5,
+        0.72
+      ],
+      "scaleBy": "hand_size",
+      "scale": 0.95,
+      "followRoll": false,
+      "followYawPitch": false,
+      "fps": 18,
+      "loop": true,
+      "trigger": "gesture_heart",
+      "frames": [
+        "frames/heart_00.png",
+        "frames/heart_01.png",
+        "frames/heart_02.png",
+        "frames/heart_03.png",
+        "frames/heart_04.png",
+        "frames/heart_05.png",
+        "frames/heart_06.png",
+        "frames/heart_07.png",
+        "frames/heart_08.png",
+        "frames/heart_09.png",
+        "frames/heart_10.png",
+        "frames/heart_11.png"
+      ]
+    },
+    {
+      "name": "two_hand_heart_bloom",
+      "slot": "post_warp",
+      "anchor": "hand_heart_center",
+      "offset": [
+        0.0,
+        -0.05
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scaleBy": "hand_size",
+      "scale": 1.45,
+      "followRoll": false,
+      "followYawPitch": false,
+      "fps": 18,
+      "loop": true,
+      "trigger": "gesture_two_hand_heart",
+      "frames": [
+        "frames/big_heart_00.png",
+        "frames/big_heart_01.png",
+        "frames/big_heart_02.png",
+        "frames/big_heart_03.png",
+        "frames/big_heart_04.png",
+        "frames/big_heart_05.png",
+        "frames/big_heart_06.png",
+        "frames/big_heart_07.png",
+        "frames/big_heart_08.png",
+        "frames/big_heart_09.png",
+        "frames/big_heart_10.png",
+        "frames/big_heart_11.png"
+      ]
+    }
+  ]
+}

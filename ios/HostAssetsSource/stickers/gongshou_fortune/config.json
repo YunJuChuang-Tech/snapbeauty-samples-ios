@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "gongshou_fortune",
+  "version": "1.0.0",
+  "name": "抱拳恭喜",
+  "category": "gesture",
+  "description": "双手抱拳作揖触发，喜庆红金元宝光环与星芒祝福",
+  "preview": "preview.png",
+  "triggers": [
+    "gesture_fist_palm"
+  ],
+  "maxFaces": 4,
+  "layers": [
+    {
+      "name": "fist_palm_fortune",
+      "slot": "post_warp",
+      "anchor": "hand_heart_center",
+      "offset": [
+        0.0,
+        -0.45
+      ],
+      "pivot": [
+        0.5,
+        0.62
+      ],
+      "scaleBy": "hand_size",
+      "scale": 1.48,
+      "followRoll": false,
+      "followYawPitch": false,
+      "fps": 18,
+      "loop": true,
+      "trigger": "gesture_fist_palm",
+      "frames": [
+        "frames/fortune_00.png",
+        "frames/fortune_01.png",
+        "frames/fortune_02.png",
+        "frames/fortune_03.png",
+        "frames/fortune_04.png",
+        "frames/fortune_05.png",
+        "frames/fortune_06.png",
+        "frames/fortune_07.png",
+        "frames/fortune_08.png",
+        "frames/fortune_09.png",
+        "frames/fortune_10.png",
+        "frames/fortune_11.png"
+      ]
+    }
+  ]
+}

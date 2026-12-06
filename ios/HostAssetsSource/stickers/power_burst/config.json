@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "power_burst",
+  "version": "1.0.0",
+  "name": "能量重拳",
+  "category": "gesture",
+  "description": "握拳触发炽焰冲击波与闪电能量脉冲",
+  "preview": "preview.png",
+  "triggers": [
+    "gesture_fist"
+  ],
+  "maxFaces": 4,
+  "layers": [
+    {
+      "name": "fist_shockwave",
+      "slot": "post_warp",
+      "anchor": "hand_palm",
+      "offset": [
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scaleBy": "hand_size",
+      "scale": 1.38,
+      "followRoll": false,
+      "followYawPitch": false,
+      "fps": 20,
+      "loop": true,
+      "trigger": "gesture_fist",
+      "frames": [
+        "frames/burst_00.png",
+        "frames/burst_01.png",
+        "frames/burst_02.png",
+        "frames/burst_03.png",
+        "frames/burst_04.png",
+        "frames/burst_05.png",
+        "frames/burst_06.png",
+        "frames/burst_07.png",
+        "frames/burst_08.png",
+        "frames/burst_09.png"
+      ]
+    }
+  ]
+}

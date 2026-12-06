@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "butterfly_crown",
+  "version": "1.0.0",
+  "name": "蝴蝶花环",
+  "category": "face",
+  "description": "金粉花环与振翅灵蝶，点头触发花瓣雨",
+  "preview": "preview.png",
+  "triggers": [
+    "always",
+    "head_nod"
+  ],
+  "maxFaces": 4,
+  "layers": [
+    {
+      "name": "wreath_butterflies",
+      "slot": "post_warp",
+      "anchor": "forehead_top",
+      "offset": [
+        0.0,
+        -0.06
+      ],
+      "pivot": [
+        0.5,
+        0.82
+      ],
+      "scaleBy": "face_width",
+      "scale": 1.62,
+      "followRoll": true,
+      "followYawPitch": true,
+      "fps": 18,
+      "loop": true,
+      "trigger": "always",
+      "frames": [
+        "frames/butterfly_00.png",
+        "frames/butterfly_01.png",
+        "frames/butterfly_02.png",
+        "frames/butterfly_03.png",
+        "frames/butterfly_04.png",
+        "frames/butterfly_05.png",
+        "frames/butterfly_06.png",
+        "frames/butterfly_07.png",
+        "frames/butterfly_08.png",
+        "frames/butterfly_09.png",
+        "frames/butterfly_10.png",
+        "frames/butterfly_11.png"
+      ]
+    },
+    {
+      "name": "nod_petal_shower",
+      "slot": "post_warp",
+      "anchor": "fullscreen",
+      "scaleBy": "frame",
+      "aspectFit": "cover",
+      "fps": 20,
+      "loop": false,
+      "trigger": "head_nod",
+      "frames": [
+        "frames/petal_shower_00.png",
+        "frames/petal_shower_01.png",
+        "frames/petal_shower_02.png",
+        "frames/petal_shower_03.png",
+        "frames/petal_shower_04.png",
+        "frames/petal_shower_05.png",
+        "frames/petal_shower_06.png",
+        "frames/petal_shower_07.png",
+        "frames/petal_shower_08.png",
+        "frames/petal_shower_09.png"
+      ]
+    }
+  ]
+}

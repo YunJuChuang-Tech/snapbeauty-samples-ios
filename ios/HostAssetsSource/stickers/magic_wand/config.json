@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "magic_wand",
+  "version": "1.0.0",
+  "name": "指尖星尘",
+  "category": "gesture",
+  "description": "单指指上在食指尖点亮流星魔法星尘",
+  "preview": "preview.png",
+  "triggers": [
+    "gesture_point"
+  ],
+  "maxFaces": 4,
+  "layers": [
+    {
+      "name": "index_tip_stardust",
+      "slot": "post_warp",
+      "anchor": "hand_index_tip",
+      "offset": [
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scaleBy": "hand_size",
+      "scale": 0.92,
+      "followRoll": false,
+      "followYawPitch": false,
+      "fps": 20,
+      "loop": true,
+      "trigger": "gesture_point",
+      "frames": [
+        "frames/wand_00.png",
+        "frames/wand_01.png",
+        "frames/wand_02.png",
+        "frames/wand_03.png",
+        "frames/wand_04.png",
+        "frames/wand_05.png",
+        "frames/wand_06.png",
+        "frames/wand_07.png",
+        "frames/wand_08.png",
+        "frames/wand_09.png",
+        "frames/wand_10.png",
+        "frames/wand_11.png"
+      ]
+    }
+  ]
+}

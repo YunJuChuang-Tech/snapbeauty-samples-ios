@@ -78,13 +78,65 @@ enum Effects {
         .init(key: "lens:ocean_blue", name: "美瞳·蓝灰"),
         .init(key: "lens:olive_green", name: "美瞳·橄榄")
     ]
-    static let stickers: [EffectChoice] = [
-        .init(key: "", name: "关闭"),
-        .init(key: "cat_ears", name: "猫耳"),
-        .init(key: "cyber_glasses", name: "赛博眼镜"),
-        .init(key: "star_bandaid", name: "星星创可贴"),
-        .init(key: "anchor_hud", name: "锚点 HUD")
-    ]
+    struct StickerMeta: Equatable {
+        let id: String
+        let name: String
+        let category: String
+        let description: String
+    }
+    static let stickerCatalog: [StickerMeta] = {
+        struct Manifest: Decodable {
+            struct Entry: Decodable {
+                let id: String
+                let name: String?
+                let category: String?
+                let description: String?
+            }
+            let packs: [Entry]
+        }
+        struct PackConfig: Decodable {
+            let id: String?
+            let name: String?
+            let category: String?
+            let description: String?
+        }
+        let dir = Bundle.main.bundleURL.appendingPathComponent("Assets/stickers")
+        var list: [StickerMeta] = []
+        var seen = Set<String>()
+        if let data = try? Data(contentsOf: dir.appendingPathComponent("manifest.json")),
+           let manifest = try? JSONDecoder().decode(Manifest.self, from: data) {
+            for p in manifest.packs where seen.insert(p.id).inserted {
+                list.append(StickerMeta(
+                    id: p.id,
+                    name: p.name ?? p.id,
+                    category: p.category ?? "face",
+                    description: p.description ?? ""
+                ))
+            }
+        }
+        // Also auto-discover any custom user-dropped `<pack_id>/config.json` not listed in manifest.json.
+        if let children = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) {
+            for folder in children.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
+                let cfgURL = folder.appendingPathComponent("config.json")
+                guard let data = try? Data(contentsOf: cfgURL),
+                      let cfg = try? JSONDecoder().decode(PackConfig.self, from: data) else { continue }
+                let pid = cfg.id ?? folder.lastPathComponent
+                if seen.insert(pid).inserted {
+                    list.append(StickerMeta(
+                        id: pid,
+                        name: cfg.name ?? pid,
+                        category: cfg.category ?? "face",
+                        description: cfg.description ?? ""
+                    ))
+                }
+            }
+        }
+        return list
+    }()
+    static let stickers: [EffectChoice] = {
+        let items = stickerCatalog.map { EffectChoice(key: $0.id, name: $0.name) }
+        return [.init(key: "", name: "关闭"), .init(key: "anchor_hud", name: "锚点/手势")] + items
+    }()
     static let lowLights: [EffectChoice] = [
         .init(key: "", name: "关闭"),
         .init(key: "auto", name: "智能暗光"),
@@ -227,7 +279,11 @@ final class EffectsStore: ObservableObject {
         case 5: return "腮红强度"
         case 6: return "眉毛强度"
         case 7: return snapshot.eyeMakeup.hasPrefix("lens:") ? "美瞳强度" : "眼妆强度"
-        case 8: return "2D 贴纸"
+        case 8:
+            if let meta = Effects.stickerCatalog.first(where: { $0.id == snapshot.sticker }), !meta.description.isEmpty {
+                return meta.description
+            }
+            return "2D 贴纸 / 手势特效"
         case 9: return "暗光强度"
         case 10: return "虚化强度"
         case 11: return "追光强度"

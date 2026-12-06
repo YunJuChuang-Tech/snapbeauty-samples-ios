@@ -33,7 +33,7 @@ struct SceneView: View {
                 VStack {
                     HStack(spacing: 8) {
                         HStack(spacing: 6) {
-                            Text(session.status).font(.system(size: 10)).lineLimit(1)
+                            Text(session.status).font(.system(size: 10)).lineLimit(2)
                             if session.effectUnavailable {
                                 Button("重试美颜") { session.retryEffects() }.font(.system(size: 10, weight: .semibold))
                                     .foregroundColor(accent).accessibilityIdentifier("retry-effects")

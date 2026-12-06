@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "pixel_shades",
+  "version": "1.0.0",
+  "name": "像素墨镜",
+  "category": "face",
+  "description": "复古 8-bit 像素墨镜扫光，眨眼触发酷炫镜片闪星",
+  "preview": "preview.png",
+  "triggers": [
+    "always",
+    "blink"
+  ],
+  "maxFaces": 4,
+  "layers": [
+    {
+      "name": "pixel_sunglasses",
+      "slot": "post_warp",
+      "anchor": "eyes_center",
+      "offset": [
+        0.0,
+        0.02
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scaleBy": "eye_distance",
+      "scale": 2.42,
+      "followRoll": true,
+      "followYawPitch": true,
+      "fps": 14,
+      "loop": true,
+      "trigger": "always",
+      "frames": [
+        "frames/shades_00.png",
+        "frames/shades_01.png",
+        "frames/shades_02.png",
+        "frames/shades_03.png",
+        "frames/shades_04.png",
+        "frames/shades_05.png",
+        "frames/shades_06.png",
+        "frames/shades_07.png",
+        "frames/shades_08.png",
+        "frames/shades_09.png"
+      ]
+    },
+    {
+      "name": "blink_pixel_flash",
+      "slot": "post_warp",
+      "anchor": "eyes_center",
+      "offset": [
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scaleBy": "eye_distance",
+      "scale": 2.55,
+      "followRoll": true,
+      "followYawPitch": true,
+      "fps": 20,
+      "loop": false,
+      "trigger": "blink",
+      "frames": [
+        "frames/pixel_flash_00.png",
+        "frames/pixel_flash_01.png",
+        "frames/pixel_flash_02.png",
+        "frames/pixel_flash_03.png",
+        "frames/pixel_flash_04.png",
+        "frames/pixel_flash_05.png",
+        "frames/pixel_flash_06.png",
+        "frames/pixel_flash_07.png"
+      ]
+    }
+  ]
+}

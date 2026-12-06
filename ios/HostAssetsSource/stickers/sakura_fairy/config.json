@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "sakura_fairy",
+  "version": "1.0.0",
+  "name": "樱花仙子",
+  "category": "face",
+  "description": "眉心樱花花钿与双颊落樱贴纸，张嘴触发满屏樱花雨",
+  "preview": "preview.png",
+  "triggers": [
+    "always",
+    "mouth_open"
+  ],
+  "maxFaces": 4,
+  "layers": [
+    {
+      "name": "sakura_huadian",
+      "slot": "pre_warp",
+      "anchor": "brow_center",
+      "offset": [
+        0.0,
+        -0.05
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scaleBy": "face_width",
+      "scale": 0.18,
+      "blend": "multiply",
+      "followRoll": true,
+      "followYawPitch": true,
+      "fps": 1,
+      "loop": true,
+      "trigger": "always",
+      "frames": [
+        "frames/sakura_brow.png"
+      ]
+    },
+    {
+      "name": "left_sakura_cheek",
+      "slot": "pre_warp",
+      "anchor": "left_cheek",
+      "offset": [
+        0.02,
+        -0.02
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scaleBy": "face_width",
+      "scale": 0.24,
+      "followRoll": true,
+      "followYawPitch": true,
+      "fps": 1,
+      "loop": true,
+      "trigger": "always",
+      "frames": [
+        "frames/sakura_cheek.png"
+      ]
+    },
+    {
+      "name": "right_sakura_cheek",
+      "slot": "pre_warp",
+      "anchor": "right_cheek",
+      "offset": [
+        -0.02,
+        -0.02
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scaleBy": "face_width",
+      "scale": 0.24,
+      "followRoll": true,
+      "followYawPitch": true,
+      "fps": 1,
+      "loop": true,
+      "trigger": "always",
+      "frames": [
+        "frames/sakura_cheek.png"
+      ]
+    },
+    {
+      "name": "mouth_sakura_rain",
+      "slot": "post_warp",
+      "anchor": "fullscreen",
+      "scaleBy": "frame",
+      "aspectFit": "cover",
+      "fps": 18,
+      "loop": true,
+      "trigger": "mouth_open",
+      "frames": [
+        "frames/sakura_rain_00.png",
+        "frames/sakura_rain_01.png",
+        "frames/sakura_rain_02.png",
+        "frames/sakura_rain_03.png",
+        "frames/sakura_rain_04.png",
+        "frames/sakura_rain_05.png",
+        "frames/sakura_rain_06.png",
+        "frames/sakura_rain_07.png",
+        "frames/sakura_rain_08.png",
+        "frames/sakura_rain_09.png",
+        "frames/sakura_rain_10.png",
+        "frames/sakura_rain_11.png"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "victory_stars",
+  "version": "1.0.0",
+  "name": "比耶星闪",
+  "category": "gesture",
+  "description": "比耶（V 字）手势触发霓虹彩星旋转爆闪",
+  "preview": "preview.png",
+  "triggers": [
+    "gesture_victory"
+  ],
+  "maxFaces": 4,
+  "layers": [
+    {
+      "name": "victory_burst",
+      "slot": "post_warp",
+      "anchor": "hand_palm",
+      "offset": [
+        0.0,
+        -0.55
+      ],
+      "pivot": [
+        0.5,
+        0.65
+      ],
+      "scaleBy": "hand_size",
+      "scale": 1.15,
+      "followRoll": false,
+      "followYawPitch": false,
+      "fps": 18,
+      "loop": true,
+      "trigger": "gesture_victory",
+      "frames": [
+        "frames/vstar_00.png",
+        "frames/vstar_01.png",
+        "frames/vstar_02.png",
+        "frames/vstar_03.png",
+        "frames/vstar_04.png",
+        "frames/vstar_05.png",
+        "frames/vstar_06.png",
+        "frames/vstar_07.png",
+        "frames/vstar_08.png",
+        "frames/vstar_09.png",
+        "frames/vstar_10.png",
+        "frames/vstar_11.png"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "ok_portal",
+  "version": "1.0.0",
+  "name": "OK 彩虹圈",
+  "category": "gesture",
+  "description": "OK 手势在指环中心绽放旋转霓虹彩虹魔法圈",
+  "preview": "preview.png",
+  "triggers": [
+    "gesture_ok"
+  ],
+  "maxFaces": 4,
+  "layers": [
+    {
+      "name": "ok_rainbow_ring",
+      "slot": "post_warp",
+      "anchor": "hand_heart_center",
+      "offset": [
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scaleBy": "hand_size",
+      "scale": 0.95,
+      "followRoll": false,
+      "followYawPitch": false,
+      "fps": 20,
+      "loop": true,
+      "trigger": "gesture_ok",
+      "frames": [
+        "frames/ok_00.png",
+        "frames/ok_01.png",
+        "frames/ok_02.png",
+        "frames/ok_03.png",
+        "frames/ok_04.png",
+        "frames/ok_05.png",
+        "frames/ok_06.png",
+        "frames/ok_07.png",
+        "frames/ok_08.png",
+        "frames/ok_09.png",
+        "frames/ok_10.png",
+        "frames/ok_11.png"
+      ]
+    }
+  ]
+}

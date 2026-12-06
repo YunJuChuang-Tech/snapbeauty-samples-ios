@@ -1,6 +1,15 @@
 {
   "schema": 1,
   "id": "star_bandaid",
+  "version": "1.0.0",
+  "name": "星星创可贴",
+  "category": "face",
+  "description": "双颊贴面创可贴与爱心，张嘴触发彩虹喷泉及闪星边框",
+  "preview": "preview.png",
+  "triggers": [
+    "always",
+    "mouth_open"
+  ],
   "maxFaces": 4,
   "layers": [
     {

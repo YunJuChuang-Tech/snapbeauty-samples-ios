@@ -1,6 +1,15 @@
 {
   "schema": 1,
   "id": "cyber_glasses",
+  "version": "1.0.0",
+  "name": "赛博眼镜",
+  "category": "face",
+  "description": "双色霓虹墨镜，眨眼触发镜片扫光动画",
+  "preview": "preview.png",
+  "triggers": [
+    "always",
+    "blink"
+  ],
   "maxFaces": 4,
   "layers": [
     {

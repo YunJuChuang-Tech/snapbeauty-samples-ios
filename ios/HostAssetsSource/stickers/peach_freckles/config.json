@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "id": "peach_freckles",
+  "version": "1.0.0",
+  "name": "蜜桃雀斑",
+  "category": "face",
+  "description": "正片叠底自然元气雀斑、水蜜桃贴面与张嘴吹泡泡",
+  "preview": "preview.png",
+  "triggers": [
+    "always",
+    "mouth_open"
+  ],
+  "maxFaces": 4,
+  "layers": [
+    {
+      "name": "freckles_multiply",
+      "slot": "pre_warp",
+      "anchor": "nose_tip",
+      "offset": [
+        0.0,
+        -0.05
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scaleBy": "face_width",
+      "scale": 0.78,
+      "opacity": 0.85,
+      "blend": "multiply",
+      "followRoll": true,
+      "followYawPitch": true,
+      "fps": 1,
+      "loop": true,
+      "trigger": "always",
+      "frames": [
+        "frames/freckles.png"
+      ]
+    },
+    {
+      "name": "cheek_peach",
+      "slot": "pre_warp",
+      "anchor": "right_cheek",
+      "offset": [
+        0.02,
+        0.02
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scaleBy": "face_width",
+      "scale": 0.22,
+      "followRoll": true,
+      "followYawPitch": true,
+      "fps": 1,
+      "loop": true,
+      "trigger": "always",
+      "frames": [
+        "frames/peach.png"
+      ]
+    },
+    {
+      "name": "mouth_bubbles",
+      "slot": "post_warp",
+      "anchor": "mouth_center",
+      "offset": [
+        0.0,
+        -0.1
+      ],
+      "pivot": [
+        0.5,
+        0.82
+      ],
+      "scaleBy": "face_width",
+      "scale": 0.95,
+      "followRoll": false,
+      "followYawPitch": false,
+      "fps": 18,
+      "loop": true,
+      "trigger": "mouth_open",
+      "frames": [
+        "frames/bubbles_00.png",
+        "frames/bubbles_01.png",
+        "frames/bubbles_02.png",
+        "frames/bubbles_03.png",
+        "frames/bubbles_04.png",
+        "frames/bubbles_05.png",
+        "frames/bubbles_06.png",
+        "frames/bubbles_07.png",
+        "frames/bubbles_08.png",
+        "frames/bubbles_09.png",
+        "frames/bubbles_10.png",
+        "frames/bubbles_11.png"
+      ]
+    }
+  ]
+}
