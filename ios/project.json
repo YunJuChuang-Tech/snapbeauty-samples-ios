@@ -220,7 +220,7 @@
   "packages": {
     "SnapBeautySDK": {
       "url": "https://github.com/YunJuChuang-Tech/snapbeauty-ios-sdk.git",
-      "exactVersion": "1.4.3"
+      "exactVersion": "1.4.5"
     }
   }
 }
