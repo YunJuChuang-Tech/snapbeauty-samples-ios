@@ -94,7 +94,7 @@ final class SampleTests: XCTestCase {
     func testStudioLightingPresetAndStrengthState() {
         let effects = EffectsStore()
         XCTAssertEqual(Effects.studioLights.map(\.key), ["", "studio_key", "cinematic_cool", "color_pop"])
-        effects.category = 11
+        effects.category = 12
         XCTAssertFalse(effects.amountEnabled)
         XCTAssertEqual(effects.displayValue(), "—")
         effects.snapshot.studioLighting = "studio_key"
@@ -127,9 +127,12 @@ final class SampleTests: XCTestCase {
         effects.snapshot.anchorHud = true
         XCTAssertFalse(effects.amountEnabled)
         effects.category = 9
+        effects.snapshot.sticker = "heart_bloom"
+        XCTAssertFalse(effects.amountEnabled)
+        effects.category = 10
         effects.snapshot.lowLight = "auto"
         XCTAssertTrue(effects.amountEnabled)
-        effects.category = 12
+        effects.category = 13
         effects.selectChroma("blue")
         XCTAssertEqual(effects.snapshot.chromaMode, "blue")
         XCTAssertEqual(effects.snapshot.background, "studio")

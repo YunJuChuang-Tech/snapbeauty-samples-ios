@@ -205,7 +205,7 @@ private struct PanelTop: PreferenceKey {
 struct EffectControls: View {
     @ObservedObject var effects: EffectsStore
     @State private var settingsPresented = false
-    private let categories = ["美肤", "美型", "妆容", "滤镜", "口红", "腮红", "眉毛", "眼妆", "贴纸", "暗光", "背景", "追光", "绿幕"]
+    private let categories = ["美肤", "美型", "妆容", "滤镜", "口红", "腮红", "眉毛", "眼妆", "贴纸", "手势", "暗光", "背景", "追光", "绿幕"]
     private var selectedID: String {
         switch effects.category {
         case 0, 1: return "parameter-\(effects.selectedIndex)"
@@ -215,11 +215,16 @@ struct EffectControls: View {
         case 5: return "blush-\(effects.snapshot.blush)"
         case 6: return "eyebrow-\(effects.snapshot.eyebrow)"
         case 7: return "eyemakeup-\(effects.snapshot.eyeMakeup)"
-        case 8: return "sticker-\(effects.snapshot.sticker)"
-        case 9: return "lowlight-\(effects.snapshot.lowLight)"
-        case 10: return "bg-\(effects.snapshot.background)"
-        case 11: return "studio-\(effects.snapshot.studioLighting)"
-        case 12:
+        case 8:
+            let key = Effects.stickers.contains(where: { !$0.key.isEmpty && $0.key != "anchor_hud" && $0.key == effects.snapshot.sticker }) ? effects.snapshot.sticker : ""
+            return "sticker-\(key)"
+        case 9:
+            let key = Effects.gestures.contains(where: { !$0.key.isEmpty && $0.key != "anchor_hud" && $0.key == effects.snapshot.sticker }) ? effects.snapshot.sticker : ""
+            return "gesture-\(key)"
+        case 10: return "lowlight-\(effects.snapshot.lowLight)"
+        case 11: return "bg-\(effects.snapshot.background)"
+        case 12: return "studio-\(effects.snapshot.studioLighting)"
+        case 13:
             let key = Effects.chromaKeys.indices.contains(effects.chromaSubTab) ? Effects.chromaKeys[effects.chromaSubTab].key : ""
             return "chroma-\(key)"
         default: return "parameter-0"
@@ -284,25 +289,36 @@ struct EffectControls: View {
                                 }
                             }
                         case 8:
+                            let hasFaceSticker = Effects.stickers.contains(where: { !$0.key.isEmpty && $0.key != "anchor_hud" && $0.key == effects.snapshot.sticker })
                             ForEach(Effects.stickers) { item in
                                 let isAnchor = item.key == "anchor_hud"
-                                choice(item.name, id: "sticker-" + item.key, selected: isAnchor ? effects.snapshot.anchorHud : effects.snapshot.sticker == item.key) {
+                                let picked = isAnchor ? effects.snapshot.anchorHud : (item.key.isEmpty ? !hasFaceSticker : effects.snapshot.sticker == item.key)
+                                choice(item.name, id: "sticker-" + item.key, selected: picked) {
                                     if isAnchor { effects.snapshot.anchorHud.toggle() } else { effects.snapshot.sticker = item.key }
                                 }
                             }
                         case 9:
+                            let hasGesture = Effects.gestures.contains(where: { !$0.key.isEmpty && $0.key != "anchor_hud" && $0.key == effects.snapshot.sticker })
+                            ForEach(Effects.gestures) { item in
+                                let isAnchor = item.key == "anchor_hud"
+                                let picked = isAnchor ? effects.snapshot.anchorHud : (item.key.isEmpty ? !hasGesture : effects.snapshot.sticker == item.key)
+                                choice(item.name, id: "gesture-" + item.key, selected: picked) {
+                                    if isAnchor { effects.snapshot.anchorHud.toggle() } else { effects.snapshot.sticker = item.key }
+                                }
+                            }
+                        case 10:
                             ForEach(Effects.lowLights) { item in
                                 choice(item.name, id: "lowlight-" + item.key, selected: effects.snapshot.lowLight == item.key) {
                                     effects.snapshot.lowLight = item.key
                                 }
                             }
-                        case 10:
+                        case 11:
                             ForEach(Effects.backgrounds) { item in
                                 choice(item.name, id: "bg-" + item.key, selected: effects.snapshot.background == item.key) {
                                     effects.snapshot.background = item.key
                                 }
                             }
-                        case 11:
+                        case 12:
                             ForEach(Effects.studioLights) { item in
                                 choice(item.name, id: "studio-" + item.key, selected: effects.snapshot.studioLighting == item.key) {
                                     effects.snapshot.studioLighting = item.key

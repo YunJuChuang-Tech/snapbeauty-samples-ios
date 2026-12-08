@@ -134,8 +134,12 @@ enum Effects {
         return list
     }()
     static let stickers: [EffectChoice] = {
-        let items = stickerCatalog.map { EffectChoice(key: $0.id, name: $0.name) }
-        return [.init(key: "", name: "关闭"), .init(key: "anchor_hud", name: "锚点/手势")] + items
+        let items = stickerCatalog.filter { $0.category != "gesture" }.map { EffectChoice(key: $0.id, name: $0.name) }
+        return [.init(key: "", name: "关闭"), .init(key: "anchor_hud", name: "锚点 HUD")] + items
+    }()
+    static let gestures: [EffectChoice] = {
+        let items = stickerCatalog.filter { $0.category == "gesture" }.map { EffectChoice(key: $0.id, name: $0.name) }
+        return [.init(key: "", name: "关闭"), .init(key: "anchor_hud", name: "手势 HUD")] + items
     }()
     static let lowLights: [EffectChoice] = [
         .init(key: "", name: "关闭"),
@@ -280,14 +284,19 @@ final class EffectsStore: ObservableObject {
         case 6: return "眉毛强度"
         case 7: return snapshot.eyeMakeup.hasPrefix("lens:") ? "美瞳强度" : "眼妆强度"
         case 8:
-            if let meta = Effects.stickerCatalog.first(where: { $0.id == snapshot.sticker }), !meta.description.isEmpty {
+            if let meta = Effects.stickerCatalog.first(where: { $0.id == snapshot.sticker && $0.category != "gesture" }), !meta.description.isEmpty {
                 return meta.description
             }
-            return "2D 贴纸 / 手势特效"
-        case 9: return "暗光强度"
-        case 10: return "虚化强度"
-        case 11: return "追光强度"
-        case 12:
+            return "2D 贴纸"
+        case 9:
+            if let meta = Effects.stickerCatalog.first(where: { $0.id == snapshot.sticker && $0.category == "gesture" }), !meta.description.isEmpty {
+                return meta.description
+            }
+            return "手势特效"
+        case 10: return "暗光强度"
+        case 11: return "虚化强度"
+        case 12: return "追光强度"
+        case 13:
             switch chromaSubTab {
             case 1: return "绿幕相似度"
             case 2: return "蓝幕相似度"
@@ -307,11 +316,11 @@ final class EffectsStore: ObservableObject {
         case 5: return !snapshot.blush.isEmpty
         case 6: return !snapshot.eyebrow.isEmpty
         case 7: return !snapshot.eyeMakeup.isEmpty
-        case 8: return false
-        case 9: return !snapshot.lowLight.isEmpty
-        case 10: return snapshot.background == "blur"
-        case 11: return !snapshot.studioLighting.isEmpty
-        case 12: return !snapshot.chromaMode.isEmpty && chromaSubTab > 0
+        case 8, 9: return false
+        case 10: return !snapshot.lowLight.isEmpty
+        case 11: return snapshot.background == "blur"
+        case 12: return !snapshot.studioLighting.isEmpty
+        case 13: return !snapshot.chromaMode.isEmpty && chromaSubTab > 0
         default: return false
         }
     }
@@ -322,10 +331,10 @@ final class EffectsStore: ObservableObject {
             case 5: return snapshot.blushStrength
             case 6: return snapshot.eyebrowStrength
             case 7: return snapshot.eyeMakeupStrength
-            case 9: return snapshot.lowLightStrength
-            case 10: return snapshot.backgroundBlur
-            case 11: return snapshot.studioLightingStrength
-            case 12:
+            case 10: return snapshot.lowLightStrength
+            case 11: return snapshot.backgroundBlur
+            case 12: return snapshot.studioLightingStrength
+            case 13:
                 switch chromaSubTab {
                 case 3: return snapshot.chromaSmoothness
                 case 4: return snapshot.chromaSpill
@@ -341,10 +350,10 @@ final class EffectsStore: ObservableObject {
             case 5: snapshot.blushStrength = v
             case 6: snapshot.eyebrowStrength = v
             case 7: snapshot.eyeMakeupStrength = v
-            case 9: snapshot.lowLightStrength = v
-            case 10: snapshot.backgroundBlur = v
-            case 11: snapshot.studioLightingStrength = v
-            case 12:
+            case 10: snapshot.lowLightStrength = v
+            case 11: snapshot.backgroundBlur = v
+            case 12: snapshot.studioLightingStrength = v
+            case 13:
                 switch chromaSubTab {
                 case 3: snapshot.chromaSmoothness = v
                 case 4: snapshot.chromaSpill = v
@@ -359,7 +368,7 @@ final class EffectsStore: ObservableObject {
     func adjusted(_ index: Int) -> Bool { abs(snapshot.values[index] - currentDefaults().values[index]) > 0.005 }
     var canRestoreCurrent: Bool {
         if category < 2 { return adjusted(selectedIndex) }
-        if category == 12 && !snapshot.chromaMode.isEmpty && chromaSubTab > 0 {
+        if category == 13 && !snapshot.chromaMode.isEmpty && chromaSubTab > 0 {
             let def = currentDefaults()
             switch chromaSubTab {
             case 3: return abs(snapshot.chromaSmoothness - def.chromaSmoothness) > 0.005
@@ -380,7 +389,7 @@ final class EffectsStore: ObservableObject {
     }
     func restoreCurrent() {
         let def = currentDefaults()
-        if category == 12 {
+        if category == 13 {
             switch chromaSubTab {
             case 3: snapshot.chromaSmoothness = def.chromaSmoothness
             case 4: snapshot.chromaSpill = def.chromaSpill

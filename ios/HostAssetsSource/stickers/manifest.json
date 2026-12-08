@@ -204,7 +204,7 @@
       "layerCount": 2,
       "frameCount": 24,
       "bytes": 813312,
-      "configSha256": "4fc43ce5269d691b097cc4945fae1a71d479031ffe4897fa8dbe1060f52af8c7"
+      "configSha256": "ff9bef2109cb1daeb94d5740a6006d89baadeefb57e73ff3ee611b31c3d34c42"
     },
     {
       "id": "victory_stars",
@@ -219,7 +219,7 @@
       "layerCount": 1,
       "frameCount": 12,
       "bytes": 430097,
-      "configSha256": "5be93871395c5507808968be3af8b3fd62760deee2a643c807ba7b1113ad8824"
+      "configSha256": "6b8630d8c7875e25d801bba89ae3f559fd688eb60b48aa22ab4a65f495a808a9"
     },
     {
       "id": "thumbs_trophy",
@@ -234,7 +234,7 @@
       "layerCount": 1,
       "frameCount": 10,
       "bytes": 518075,
-      "configSha256": "88693ed99228902edd00de0fcde44e0dcc2a5b80a5b88783aed3a68f6f1a30f0"
+      "configSha256": "d7f79815d9e880ac456ac29ddbc288633405705174fcaf007c818787af5e2c55"
     },
     {
       "id": "ok_portal",
@@ -249,7 +249,7 @@
       "layerCount": 1,
       "frameCount": 12,
       "bytes": 536719,
-      "configSha256": "a8e968eede08233639892954fac426cfcaed16ddc01dfce39b2d84d388488104"
+      "configSha256": "c67e53464082be28ada1deba10f08819e50346b962af599691b4c541dc5cf624"
     },
     {
       "id": "palm_magic",
@@ -264,7 +264,7 @@
       "layerCount": 1,
       "frameCount": 12,
       "bytes": 967435,
-      "configSha256": "52abc6007a3c21a1bf4fef9ff5e6af1b7b8526cffa29c8da64ec75230d4d2610"
+      "configSha256": "52bd0dd391c033c94ac1bde6b0d23d6895126dfdd642666fe637bf9d4b19b840"
     },
     {
       "id": "power_burst",
@@ -279,7 +279,7 @@
       "layerCount": 1,
       "frameCount": 10,
       "bytes": 445802,
-      "configSha256": "bf145d55e19d3233ba93267c8a99d77496c6fe6f4832b9ee27652369d1bab1fe"
+      "configSha256": "6b25b367c3ecc368bac4f4ffa9eae08ba8128756ec5103bc812a5a65d08537e2"
     },
     {
       "id": "magic_wand",
@@ -294,7 +294,7 @@
       "layerCount": 1,
       "frameCount": 12,
       "bytes": 370836,
-      "configSha256": "6a2f61839074fae4d257098ca0623d0bac710302253117e5e1d0a9512c2eb004"
+      "configSha256": "f3daefd0643dce9506c77d672fb89d6410c8b253b1e92f94fd50a38daa224aa3"
     },
     {
       "id": "rock_neon",
@@ -309,7 +309,7 @@
       "layerCount": 1,
       "frameCount": 12,
       "bytes": 232976,
-      "configSha256": "25352907a8f442114c185f586aea5d5d0e5fe01896d4cf100f8703c597d9264c"
+      "configSha256": "c38385b8ccf58535ddffb6250b0a6abf0b07b5608beaadca36b257c32fcea3ab"
     },
     {
       "id": "six_fireworks",
@@ -324,22 +324,7 @@
       "layerCount": 1,
       "frameCount": 12,
       "bytes": 429221,
-      "configSha256": "2c27e1ffbd7f4fff1b1e75c65e4f6cd6223b0c7fbee2161e17ed1e7923c41a8a"
-    },
-    {
-      "id": "finger_laser",
-      "version": "1.0.0",
-      "name": "指尖激光",
-      "category": "gesture",
-      "description": "比枪（8）手势触发，科幻能量准星与冲击波从食指尖爆发",
-      "preview": "finger_laser/preview.png",
-      "triggers": [
-        "gesture_pistol"
-      ],
-      "layerCount": 1,
-      "frameCount": 12,
-      "bytes": 471056,
-      "configSha256": "c36a6414676a82757f6c1a9c40830d451f59f44d9c25f855b590d805d3414550"
+      "configSha256": "277737ee5f80f0dca232bf4b928444a263534f141cd5a79adca8e902ffd2e36f"
     },
     {
       "id": "gongshou_fortune",
@@ -354,7 +339,7 @@
       "layerCount": 1,
       "frameCount": 12,
       "bytes": 665338,
-      "configSha256": "ce9cf699fbcaa60a413a59b4ff9ad0dea19070ce8d33b0dfa4244ba4f5f90708"
+      "configSha256": "aa04301b0ab3e44585dfe3962d61be48a9186704cc70da535be4d29cc500a9f3"
     },
     {
       "id": "namaste_lotus",
@@ -369,7 +354,7 @@
       "layerCount": 1,
       "frameCount": 12,
       "bytes": 744596,
-      "configSha256": "3ce886fff54f2efe5f4ca98a0ff1d1d7ae6b37379eb55e393b733b33e8a0beb4"
+      "configSha256": "0c1b7ecf27acc581b076069ec8304373f4cfcb157364a7cce3244f1f09ee444e"
     }
   ]
 }

@@ -24,7 +24,7 @@
         0.62
       ],
       "scaleBy": "hand_size",
-      "scale": 1.44,
+      "scale": 1.0,
       "followRoll": false,
       "followYawPitch": false,
       "fps": 18,
