@@ -77,17 +77,6 @@
       "archiveSha256": "43a830a92505f343e89c41db957ace23f860d451a53da67f3f0a86f372208ec3"
     },
     {
-      "id": "web_chibi_06",
-      "version": "1.0.0",
-      "name": "狐狸帽萌娃",
-      "mode": "replace_bg",
-      "archiveFormat": "bundle",
-      "archiveFile": "web_chibi_06-1.0.0.bundle",
-      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/web_chibi_06-1.0.0.bundle",
-      "archiveBytes": 461906,
-      "archiveSha256": "bb664af4b2d613403880f3c899553964fc57724b70d86aa3e933b74e49da5c9e"
-    },
-    {
       "id": "web_chibi_09",
       "version": "1.0.0",
       "name": "兔耳帽萌娃",
@@ -97,39 +86,6 @@
       "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/web_chibi_09-1.0.0.bundle",
       "archiveBytes": 530004,
       "archiveSha256": "8a1d06dfcc46386a5c0c524fdf13975933134edeb0a4ceea7ea5c021e035df07"
-    },
-    {
-      "id": "web_chibi_02",
-      "version": "1.0.0",
-      "name": "小熊帽萌娃",
-      "mode": "replace_bg",
-      "archiveFormat": "bundle",
-      "archiveFile": "web_chibi_02-1.0.0.bundle",
-      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/web_chibi_02-1.0.0.bundle",
-      "archiveBytes": 478421,
-      "archiveSha256": "d6ef5364c81bd3b1c0f1816a9a82838a3d657b2bad87e69a2b4b9d00aa03d525"
-    },
-    {
-      "id": "web_chibi_04",
-      "version": "1.0.0",
-      "name": "驯鹿帽萌娃",
-      "mode": "replace_bg",
-      "archiveFormat": "bundle",
-      "archiveFile": "web_chibi_04-1.0.0.bundle",
-      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/web_chibi_04-1.0.0.bundle",
-      "archiveBytes": 471603,
-      "archiveSha256": "053c75bf38d99320efbe2dd1ada176d707328cafa30f8c9ef73ad4f084040991"
-    },
-    {
-      "id": "web_chibi_11",
-      "version": "1.0.0",
-      "name": "小鼠王冠",
-      "mode": "replace_bg",
-      "archiveFormat": "bundle",
-      "archiveFile": "web_chibi_11-1.0.0.bundle",
-      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/web_chibi_11-1.0.0.bundle",
-      "archiveBytes": 508937,
-      "archiveSha256": "491a7b605bcd0ba2ceac49c64b0d9464dadf075fc31492c8fbab229caa4f2534"
     },
     {
       "id": "web_chibi_03",
@@ -154,37 +110,26 @@
       "archiveSha256": "249f3b8847cac7a6b6fe51c5a9912ac42e8077da2e713a97c0f223386cb1b37c"
     },
     {
-      "id": "web_chibi_12",
+      "id": "web_tianlai",
       "version": "1.0.0",
-      "name": "星愿精灵",
+      "name": "冰蓝萌妹",
       "mode": "replace_bg",
       "archiveFormat": "bundle",
-      "archiveFile": "web_chibi_12-1.0.0.bundle",
-      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/web_chibi_12-1.0.0.bundle",
-      "archiveBytes": 502046,
-      "archiveSha256": "013b1fc5ecb7b44edb5f9fdac8aa6fa4f93aaaaee6c06c3e92937095c248dd94"
+      "archiveFile": "web_tianlai-1.0.0.bundle",
+      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/web_tianlai-1.0.0.bundle",
+      "archiveBytes": 832326,
+      "archiveSha256": "90f1ac46ff31c065a581d1b3c65cee6e6c8a203aa2e4a93bca633f81054622c7"
     },
     {
-      "id": "web_chibi_14",
+      "id": "vroid_victoria",
       "version": "1.0.0",
-      "name": "小恶魔角",
+      "name": "金发甜心",
       "mode": "replace_bg",
       "archiveFormat": "bundle",
-      "archiveFile": "web_chibi_14-1.0.0.bundle",
-      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/web_chibi_14-1.0.0.bundle",
-      "archiveBytes": 411853,
-      "archiveSha256": "366e02fc9110833a89c4706e5082d9bf91c1133eee035d89bb87cf4e6ef9cafe"
-    },
-    {
-      "id": "web_chibi_10",
-      "version": "1.0.0",
-      "name": "胡桃夹子",
-      "mode": "replace_bg",
-      "archiveFormat": "bundle",
-      "archiveFile": "web_chibi_10-1.0.0.bundle",
-      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/web_chibi_10-1.0.0.bundle",
-      "archiveBytes": 443529,
-      "archiveSha256": "3d942141c62d6264157f300740a4bd1ffc508f4f1454c76cd1736ba4badfd753"
+      "archiveFile": "vroid_victoria-1.0.0.bundle",
+      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/vroid_victoria-1.0.0.bundle",
+      "archiveBytes": 797201,
+      "archiveSha256": "0646a8a089f77e6880c9a7fdcf06c8aaeb130fabc67f95d0250eef98517ceead"
     },
     {
       "id": "vroid_hair_f",
@@ -242,6 +187,39 @@
       "archiveSha256": "559ecc7e2ecf0b19324607bd433e0053a0d8d284ef7c554de328e251d440cd41"
     },
     {
+      "id": "vroid_hair_m",
+      "version": "1.0.0",
+      "name": "黑发学长",
+      "mode": "replace_bg",
+      "archiveFormat": "bundle",
+      "archiveFile": "vroid_hair_m-1.0.0.bundle",
+      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/vroid_hair_m-1.0.0.bundle",
+      "archiveBytes": 739735,
+      "archiveSha256": "5c92e08e856f639a707db60dc861451019521aef8dae483c80793e124c4787ce"
+    },
+    {
+      "id": "vroid_boy",
+      "version": "1.0.0",
+      "name": "红瞳少年",
+      "mode": "replace_bg",
+      "archiveFormat": "bundle",
+      "archiveFile": "vroid_boy-1.0.0.bundle",
+      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/vroid_boy-1.0.0.bundle",
+      "archiveBytes": 582079,
+      "archiveSha256": "0c3554b0718dc7e77e0b40a2dba35940656b4f11fe7c11b56b47bd5dae9d5d97"
+    },
+    {
+      "id": "vroid_girl",
+      "version": "1.0.0",
+      "name": "温柔短发",
+      "mode": "replace_bg",
+      "archiveFormat": "bundle",
+      "archiveFile": "vroid_girl-1.0.0.bundle",
+      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/vroid_girl-1.0.0.bundle",
+      "archiveBytes": 774809,
+      "archiveSha256": "b62ff11fcfa932935ca5006c159fea9dd91c305f7d60692b5d11d5c515268bbd"
+    },
+    {
       "id": "vroid_vivi",
       "version": "1.0.0",
       "name": "元气薇薇",
@@ -262,6 +240,28 @@
       "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/vroid_fumiriya-1.0.0.bundle",
       "archiveBytes": 1065066,
       "archiveSha256": "ed588754e7cadee20114c8c1bb0a1e7ca66bee1668c2c617aac3a39324e3e703"
+    },
+    {
+      "id": "vroid_shino",
+      "version": "1.0.0",
+      "name": "黑长直姬",
+      "mode": "replace_bg",
+      "archiveFormat": "bundle",
+      "archiveFile": "vroid_shino-1.0.0.bundle",
+      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/vroid_shino-1.0.0.bundle",
+      "archiveBytes": 894496,
+      "archiveSha256": "c11fb74c916eefa66d8a868c2fa4cb1e56f283d352d288048b4bc69992d96df4"
+    },
+    {
+      "id": "vroid_shibu",
+      "version": "1.0.0",
+      "name": "涩谷甜妹",
+      "mode": "replace_bg",
+      "archiveFormat": "bundle",
+      "archiveFile": "vroid_shibu-1.0.0.bundle",
+      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/vroid_shibu-1.0.0.bundle",
+      "archiveBytes": 1015098,
+      "archiveSha256": "a4350b66d0c3a89e4b1907fea3398468e8544ffc6a4bc3641add02fc1f1ae533"
     },
     {
       "id": "web_dark_shibu",
