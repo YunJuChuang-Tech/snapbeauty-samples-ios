@@ -91,6 +91,22 @@ enum Effects {
     static var stickerCatalog: [StickerMeta] { StickerAssetStore.shared.catalogSnapshot() }
     static var stickers: [EffectChoice] { StickerAssetStore.shared.stickers }
     static var gestures: [EffectChoice] { StickerAssetStore.shared.gestures }
+    struct AvatarModelMeta: Equatable {
+        let id: String
+        let bundleUrl: String
+        let bundleSha256: String
+        let bundleBytes: Int64
+    }
+    struct AvatarMeta: Equatable {
+        let id: String
+        let name: String
+        let mode: String
+        let archiveFormat: String
+        let archiveUrl: String
+        let archiveSha256: String
+        let archiveBytes: Int64
+    }
+    static var avatars: [EffectChoice] { AvatarAssetStore.shared.avatars }
     static let lowLights: [EffectChoice] = [
         .init(key: "", name: "关闭"),
         .init(key: "auto", name: "智能暗光"),
@@ -192,6 +208,9 @@ struct EffectSnapshot: Equatable {
     var eyeMakeupStrength: Float = 0.75
     var sticker = ""
     var anchorHud = false
+    var avatar = ""
+    var avatarMode = "replace_bg"
+    var avatarHud = false
     var lowLight = ""
     var lowLightStrength: Float = 1.0
     var background = ""
@@ -254,6 +273,7 @@ final class EffectsStore: ObservableObject {
             case 4: return "去溢色"
             default: return "绿幕抠图"
             }
+        case 14: return "3D 头像"
         default: return currentParameter?.name ?? "强度"
         }
     }
@@ -271,6 +291,7 @@ final class EffectsStore: ObservableObject {
         case 11: return snapshot.background == "blur"
         case 12: return !snapshot.studioLighting.isEmpty
         case 13: return !snapshot.chromaMode.isEmpty && chromaSubTab > 0
+        case 14: return false
         default: return false
         }
     }
@@ -676,5 +697,384 @@ final class StickerAssetStore: NSObject, ObservableObject {
             }
         }
         task.resume()
+    }
+}
+
+final class AvatarAssetStore: NSObject, ObservableObject {
+    static let shared = AvatarAssetStore()
+
+    private static let defaultManifestURL = "https://downloads.snapbeauty.cn/samples/avatar/v1/manifest.json"
+    private static let refreshMinInterval: TimeInterval = 60
+
+    @Published private(set) var avatars: [EffectChoice] = [.init(key: "", name: "关闭"), .init(key: "avatar_hud", name: "3D HUD")]
+    @Published private(set) var downloadProgress: [String: Int] = [:]
+
+    private let stateLock = NSLock()
+    private var modelSpec: Effects.AvatarModelMeta? = nil
+    private var catalog: [Effects.AvatarMeta] = []
+    private var manifestURLString: String = AvatarAssetStore.defaultManifestURL
+    private var manifestSha256: String = ""
+    private var lastFetchAt: Date = .distantPast
+    private var isFetchingManifest = false
+    private var inFlightModelCompletions: [(Result<String, Error>) -> Void] = []
+    private var isDownloadingModel = false
+    private var modelPct: Int = 0
+    private var modelProgressObservers: [String: (Int) -> Void] = [:]
+    private var inFlightAvatarCompletions: [String: [(Result<String, Error>) -> Void]] = [:]
+
+    private struct RawManifest: Decodable {
+        struct ModelEntry: Decodable {
+            let id: String
+            let bundleUrl: String
+            let bundleSha256: String?
+            let bundleBytes: Int64?
+        }
+        struct AvatarEntry: Decodable {
+            let id: String
+            let name: String?
+            let mode: String?
+            let archiveFormat: String?
+            let archiveUrl: String?
+            let archiveSha256: String?
+            let archiveBytes: Int64?
+        }
+        let schema: Int?
+        let manifestUrl: String?
+        let model: ModelEntry?
+        let avatars: [AvatarEntry]
+    }
+
+    private override init() {
+        super.init()
+        loadInitialManifest()
+    }
+
+    private func bundledAvatarDir() -> URL {
+        Bundle.main.bundleURL.appendingPathComponent("Assets/avatar")
+    }
+
+    private func cacheRoot(sub: String) -> URL {
+        let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
+            ?? URL(fileURLWithPath: NSTemporaryDirectory())
+        let dir = base.appendingPathComponent(sub, isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
+
+    private func manifestCacheURL() -> URL {
+        cacheRoot(sub: "avatar-manifest-v1").appendingPathComponent("manifest.json")
+    }
+
+    private func modelFileURL(for model: Effects.AvatarModelMeta) -> URL {
+        let rev = model.bundleSha256.count >= 12 ? String(model.bundleSha256.prefix(12)) : "v1"
+        return cacheRoot(sub: "avatar-dl-v1").appendingPathComponent("\(model.id)_\(rev).bundle")
+    }
+
+    private func avatarFileURL(for meta: Effects.AvatarMeta) -> URL {
+        let ext = meta.archiveFormat == "bundle" ? "bundle" : "glb"
+        let rev = meta.archiveSha256.count >= 12 ? String(meta.archiveSha256.prefix(12)) : "v1"
+        return cacheRoot(sub: "avatar-dl-v1").appendingPathComponent("\(meta.id)_\(rev).\(ext)")
+    }
+
+    private func sha256Hex(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    private func parseManifest(data: Data) -> (String, Effects.AvatarModelMeta?, [Effects.AvatarMeta])? {
+        guard let decoded = try? JSONDecoder().decode(RawManifest.self, from: data) else { return nil }
+        if let s = decoded.schema, s != 1 { return nil }
+        guard !decoded.avatars.isEmpty else { return nil }
+        let model: Effects.AvatarModelMeta? = decoded.model.flatMap { m in
+            guard !m.id.isEmpty, !m.bundleUrl.isEmpty else { return nil }
+            return Effects.AvatarModelMeta(
+                id: m.id,
+                bundleUrl: m.bundleUrl,
+                bundleSha256: m.bundleSha256 ?? "",
+                bundleBytes: m.bundleBytes ?? 0
+            )
+        }
+        var list: [Effects.AvatarMeta] = []
+        var seen = Set<String>()
+        for a in decoded.avatars where !a.id.isEmpty && seen.insert(a.id).inserted {
+            list.append(Effects.AvatarMeta(
+                id: a.id,
+                name: a.name ?? a.id,
+                mode: a.mode ?? "replace_bg",
+                archiveFormat: a.archiveFormat ?? "bundle",
+                archiveUrl: a.archiveUrl ?? "",
+                archiveSha256: a.archiveSha256 ?? "",
+                archiveBytes: a.archiveBytes ?? 0
+            ))
+        }
+        guard !list.isEmpty else { return nil }
+        let remoteURL = (decoded.manifestUrl?.hasPrefix("https://") == true) ? decoded.manifestUrl! : Self.defaultManifestURL
+        return (remoteURL, model, list)
+    }
+
+    private func applyCatalog(_ list: [Effects.AvatarMeta], model: Effects.AvatarModelMeta?, manifestURL: String, sha: String) {
+        stateLock.locked {
+            catalog = list
+            modelSpec = model
+            manifestURLString = manifestURL
+            manifestSha256 = sha
+        }
+        let next = [EffectChoice(key: "", name: "关闭"), EffectChoice(key: "avatar_hud", name: "3D HUD")]
+            + list.map { EffectChoice(key: $0.id, name: $0.name) }
+        if Thread.isMainThread {
+            avatars = next
+        } else {
+            DispatchQueue.main.async { self.avatars = next }
+        }
+    }
+
+    private func loadInitialManifest() {
+        let cachedURL = manifestCacheURL()
+        if let data = try? Data(contentsOf: cachedURL), !data.isEmpty, data.count <= 512 * 1024,
+           let (url, model, list) = parseManifest(data: data) {
+            applyCatalog(list, model: model, manifestURL: url, sha: sha256Hex(data))
+            return
+        }
+        let bundledURL = bundledAvatarDir().appendingPathComponent("manifest.json")
+        if let data = try? Data(contentsOf: bundledURL), let (url, model, list) = parseManifest(data: data) {
+            applyCatalog(list, model: model, manifestURL: url, sha: sha256Hex(data))
+        }
+    }
+
+    func resolveLocalModelPath() -> String? {
+        guard let model = stateLock.locked({ modelSpec }) else { return nil }
+        let fileURL = modelFileURL(for: model)
+        if let attrs = try? FileManager.default.attributesOfItem(atPath: fileURL.path),
+           let size = attrs[.size] as? Int64, size > 0,
+           (model.bundleBytes <= 0 || size == model.bundleBytes) {
+            return fileURL.path
+        }
+        return nil
+    }
+
+    func resolveLocalAvatarPath(for avatarId: String) -> String? {
+        guard !avatarId.isEmpty else { return nil }
+        guard let meta = stateLock.locked({ catalog.first(where: { $0.id == avatarId }) }), !meta.archiveUrl.isEmpty else {
+            return nil
+        }
+        let fileURL = avatarFileURL(for: meta)
+        if let attrs = try? FileManager.default.attributesOfItem(atPath: fileURL.path),
+           let size = attrs[.size] as? Int64, size > 0,
+           (meta.archiveBytes <= 0 || size == meta.archiveBytes) {
+            return fileURL.path
+        }
+        return nil
+    }
+
+    func isDownloaded(_ avatarId: String) -> Bool {
+        guard resolveLocalAvatarPath(for: avatarId) != nil else { return false }
+        let needsModel = stateLock.locked { modelSpec != nil }
+        return !needsModel || resolveLocalModelPath() != nil
+    }
+
+    func refreshManifest(force: Bool = false) {
+        let now = Date()
+        let urlString: String? = stateLock.locked {
+            if isFetchingManifest { return nil }
+            if !force && now.timeIntervalSince(lastFetchAt) < Self.refreshMinInterval { return nil }
+            isFetchingManifest = true
+            lastFetchAt = now
+            return manifestURLString
+        }
+        guard let urlString, let url = URL(string: urlString) else { return }
+        var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8)
+        req.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+        URLSession.shared.dataTask(with: req) { [weak self] data, response, _ in
+            guard let self else { return }
+            defer { self.stateLock.locked { self.isFetchingManifest = false } }
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200,
+                  let data, !data.isEmpty, data.count <= 512 * 1024 else { return }
+            let sha = self.sha256Hex(data)
+            let unchanged = self.stateLock.locked { sha == self.manifestSha256 }
+            if unchanged { return }
+            guard let (nextURL, model, list) = self.parseManifest(data: data) else { return }
+            let target = self.manifestCacheURL()
+            let tmp = target.appendingPathExtension("tmp")
+            if (try? data.write(to: tmp, options: .atomic)) != nil {
+                try? FileManager.default.removeItem(at: target)
+                try? FileManager.default.moveItem(at: tmp, to: target)
+            }
+            self.applyCatalog(list, model: model, manifestURL: nextURL, sha: sha)
+        }.resume()
+    }
+
+    private func ensureModelDownloaded(for avatarId: String, onProgress: @escaping (Int) -> Void, completion: @escaping (Result<String, Error>) -> Void) {
+        if let existing = resolveLocalModelPath() {
+            completion(.success(existing))
+            return
+        }
+        guard let model = stateLock.locked({ modelSpec }), let url = URL(string: model.bundleUrl) else {
+            completion(.success(""))
+            return
+        }
+        let shouldStart: Bool = stateLock.locked {
+            inFlightModelCompletions.append(completion)
+            modelProgressObservers[avatarId] = onProgress
+            if isDownloadingModel {
+                onProgress(modelPct)
+                return false
+            }
+            isDownloadingModel = true
+            modelPct = 0
+            return true
+        }
+        guard shouldStart else { return }
+
+        var obs: NSKeyValueObservation?
+        let task = URLSession.shared.downloadTask(with: url) { [weak self] tempURL, response, error in
+            obs?.invalidate()
+            guard let self else { return }
+            let result: Result<String, Error> = {
+                if let error { return .failure(error) }
+                guard let http = response as? HTTPURLResponse, http.statusCode == 200, let tempURL else {
+                    return .failure(CocoaError(.fileReadUnknown))
+                }
+                do {
+                    let data = try Data(contentsOf: tempURL)
+                    if model.bundleBytes > 0 && Int64(data.count) != model.bundleBytes {
+                        return .failure(CocoaError(.fileReadCorruptFile))
+                    }
+                    if !model.bundleSha256.isEmpty && self.sha256Hex(data).lowercased() != model.bundleSha256.lowercased() {
+                        return .failure(CocoaError(.fileReadCorruptFile))
+                    }
+                    let finalURL = self.modelFileURL(for: model)
+                    let dir = finalURL.deletingLastPathComponent()
+                    let prefix = "\(model.id)_"
+                    if let olds = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) {
+                        for old in olds where old.lastPathComponent.hasPrefix(prefix) && old != finalURL {
+                            try? FileManager.default.removeItem(at: old)
+                        }
+                    }
+                    try? FileManager.default.removeItem(at: finalURL)
+                    try data.write(to: finalURL, options: .atomic)
+                    return .success(finalURL.path)
+                } catch {
+                    return .failure(error)
+                }
+            }()
+            let callbacks: [(Result<String, Error>) -> Void] = self.stateLock.locked {
+                self.isDownloadingModel = false
+                self.modelPct = 0
+                self.modelProgressObservers.removeAll()
+                let cbs = self.inFlightModelCompletions
+                self.inFlightModelCompletions.removeAll()
+                return cbs
+            }
+            callbacks.forEach { $0(result) }
+        }
+        obs = task.progress.observe(\.fractionCompleted, options: [.new]) { [weak self] prog, _ in
+            guard let self else { return }
+            let pct = min(99, max(0, Int((prog.fractionCompleted * 100.0).rounded())))
+            let observers: [(Int) -> Void] = self.stateLock.locked {
+                self.modelPct = pct
+                return Array(self.modelProgressObservers.values)
+            }
+            observers.forEach { $0(pct) }
+        }
+        task.resume()
+    }
+
+    func download(avatarId: String, completion: @escaping (Result<String, Error>) -> Void) {
+        if isDownloaded(avatarId), let existing = resolveLocalAvatarPath(for: avatarId) {
+            DispatchQueue.main.async { completion(.success(existing)) }
+            return
+        }
+        guard let meta = stateLock.locked({ catalog.first(where: { $0.id == avatarId }) }),
+              !meta.archiveUrl.isEmpty, let url = URL(string: meta.archiveUrl) else {
+            DispatchQueue.main.async { completion(.failure(CocoaError(.fileNoSuchFile))) }
+            return
+        }
+        let shouldStart: Bool = stateLock.locked {
+            if inFlightAvatarCompletions[avatarId] != nil {
+                inFlightAvatarCompletions[avatarId]?.append(completion)
+                return false
+            }
+            inFlightAvatarCompletions[avatarId] = [completion]
+            return true
+        }
+        guard shouldStart else { return }
+        DispatchQueue.main.async { self.downloadProgress[avatarId] = 0 }
+
+        let finish: (Result<String, Error>) -> Void = { [weak self] result in
+            guard let self else { return }
+            let callbacks = self.stateLock.locked { self.inFlightAvatarCompletions.removeValue(forKey: avatarId) ?? [] }
+            DispatchQueue.main.async {
+                self.downloadProgress.removeValue(forKey: avatarId)
+                callbacks.forEach { $0(result) }
+            }
+        }
+
+        let needModel = stateLock.locked({ modelSpec != nil }) && resolveLocalModelPath() == nil
+        let startAvatarDownload: () -> Void = { [weak self] in
+            guard let self else { return }
+            if let existing = self.resolveLocalAvatarPath(for: avatarId) {
+                finish(.success(existing))
+                return
+            }
+            var obs: NSKeyValueObservation?
+            let task = URLSession.shared.downloadTask(with: url) { [weak self] tempURL, response, error in
+                obs?.invalidate()
+                guard let self else { return }
+                let result: Result<String, Error> = {
+                    if let error { return .failure(error) }
+                    guard let http = response as? HTTPURLResponse, http.statusCode == 200, let tempURL else {
+                        return .failure(CocoaError(.fileReadUnknown))
+                    }
+                    do {
+                        let data = try Data(contentsOf: tempURL)
+                        if meta.archiveBytes > 0 && Int64(data.count) != meta.archiveBytes {
+                            return .failure(CocoaError(.fileReadCorruptFile))
+                        }
+                        if !meta.archiveSha256.isEmpty && self.sha256Hex(data).lowercased() != meta.archiveSha256.lowercased() {
+                            return .failure(CocoaError(.fileReadCorruptFile))
+                        }
+                        let finalURL = self.avatarFileURL(for: meta)
+                        let dir = finalURL.deletingLastPathComponent()
+                        let prefix = "\(meta.id)_"
+                        if let olds = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) {
+                            for old in olds where old.lastPathComponent.hasPrefix(prefix) && old != finalURL {
+                                try? FileManager.default.removeItem(at: old)
+                            }
+                        }
+                        try? FileManager.default.removeItem(at: finalURL)
+                        try data.write(to: finalURL, options: .atomic)
+                        return .success(finalURL.path)
+                    } catch {
+                        return .failure(error)
+                    }
+                }()
+                finish(result)
+            }
+            obs = task.progress.observe(\.fractionCompleted, options: [.new]) { [weak self] prog, _ in
+                let raw = prog.fractionCompleted
+                let pct = needModel
+                    ? min(99, max(30, Int((30.0 + raw * 70.0).rounded())))
+                    : min(99, max(0, Int((raw * 100.0).rounded())))
+                DispatchQueue.main.async {
+                    if self?.downloadProgress[avatarId] != pct { self?.downloadProgress[avatarId] = pct }
+                }
+            }
+            task.resume()
+        }
+
+        if needModel {
+            ensureModelDownloaded(for: avatarId, onProgress: { [weak self] mp in
+                let pct = min(30, max(0, Int((Double(mp) * 0.30).rounded())))
+                DispatchQueue.main.async {
+                    if self?.downloadProgress[avatarId] != pct { self?.downloadProgress[avatarId] = pct }
+                }
+            }, completion: { result in
+                switch result {
+                case .success: startAvatarDownload()
+                case .failure(let err): finish(.failure(err))
+                }
+            })
+        } else {
+            startAvatarDownload()
+        }
     }
 }

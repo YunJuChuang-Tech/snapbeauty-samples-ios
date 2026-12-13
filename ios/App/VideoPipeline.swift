@@ -41,6 +41,10 @@ final class BeautyPipeline {
                 let resolvedSticker = snapshot.sticker.isEmpty ? nil : StickerAssetStore.shared.resolveLocalPath(for: snapshot.sticker)
                 processor.setSticker(resolvedSticker)
                 processor.setAnchorHudEnabled(snapshot.anchorHud)
+                processor.setBlendshapeModelPath(AvatarAssetStore.shared.resolveLocalModelPath())
+                let resolvedAvatar = snapshot.avatar.isEmpty ? nil : AvatarAssetStore.shared.resolveLocalAvatarPath(for: snapshot.avatar)
+                processor.setAvatarPath(resolvedAvatar, mode: snapshot.avatarMode)
+                processor.setAvatarHudEnabled(snapshot.avatarHud)
                 processor.setLowLight(snapshot.lowLight.isEmpty ? nil : snapshot.lowLight, strength: snapshot.lowLightStrength)
                 processor.setFrameBudgetMs(snapshot.frameBudgetMs)
                 let output = try processor.process(input, values: snapshot.sdkValues, style: style,
@@ -224,7 +228,7 @@ enum SampleSPMResources {
         let fm = FileManager.default
         let target = fm.temporaryDirectory.appendingPathComponent("snapbeauty-sample-" + UUID().uuidString, isDirectory: true)
         try fm.copyItem(at: SnapBeautyResources.assets, to: target)
-        for folder in ["makeup", "sample_makeup", "host-filters", "vbg", "stickers"] {
+        for folder in ["makeup", "sample_makeup", "host-filters", "vbg", "stickers", "avatar"] {
             let source = Bundle.main.bundleURL.appendingPathComponent("Assets/" + folder, isDirectory: true)
             if fm.fileExists(atPath: source.path) {
                 try fm.copyItem(at: source, to: target.appendingPathComponent(folder, isDirectory: true))

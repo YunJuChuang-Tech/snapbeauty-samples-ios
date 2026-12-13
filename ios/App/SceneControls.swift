@@ -205,9 +205,11 @@ private struct PanelTop: PreferenceKey {
 struct EffectControls: View {
     @ObservedObject var effects: EffectsStore
     @ObservedObject private var stickerStore = StickerAssetStore.shared
+    @ObservedObject private var avatarStore = AvatarAssetStore.shared
     @State private var settingsPresented = false
     @State private var pendingDownloadId: String? = nil
-    private let categories = ["美肤", "美型", "妆容", "滤镜", "口红", "腮红", "眉毛", "眼妆", "贴纸", "手势", "暗光", "背景", "追光", "绿幕"]
+    @State private var pendingAvatarDownloadId: String? = nil
+    private let categories = ["美肤", "美型", "妆容", "滤镜", "口红", "腮红", "眉毛", "眼妆", "贴纸", "手势", "暗光", "背景", "追光", "绿幕", "3D头像"]
     private var selectedID: String {
         switch effects.category {
         case 0, 1: return "parameter-\(effects.selectedIndex)"
@@ -229,21 +231,43 @@ struct EffectControls: View {
         case 13:
             let key = Effects.chromaKeys.indices.contains(effects.chromaSubTab) ? Effects.chromaKeys[effects.chromaSubTab].key : ""
             return "chroma-\(key)"
+        case 14: return "avatar-\(effects.snapshot.avatar)"
         default: return "parameter-0"
         }
     }
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 6) {
-                Text(effects.currentTitle).font(.system(size: 11)).lineLimit(1).accessibilityIdentifier("effect-current-name")
-                Slider(value: Binding(get: { Double(effects.currentSliderValue) }, set: { effects.currentSliderValue = Float($0) }), in: 0...1, step: 0.01)
-                    .accessibilityLabel("\(effects.currentTitle)强度").accessibilityIdentifier("effect-slider").disabled(!effects.amountEnabled)
-                Text(effects.displayValue()).font(.system(size: 12, design: .monospaced)).foregroundColor(accent).frame(width: 30, alignment: .trailing).accessibilityIdentifier("effect-amount")
-                if effects.canRestoreCurrent {
-                    Button("恢复默认") { effects.restoreCurrent() }.font(.system(size: 10)).foregroundColor(.secondary)
-                        .accessibilityLabel("\(effects.currentTitle)恢复默认").accessibilityIdentifier("restore-current")
-                }
-            }.frame(height: 32)
+            if effects.category == 14 {
+                HStack(spacing: 8) {
+                    Text("显示模式").font(.system(size: 11)).foregroundColor(.secondary).accessibilityIdentifier("effect-current-name")
+                    HStack(spacing: 2) {
+                        Button { effects.snapshot.avatarMode = "replace_bg" } label: {
+                            Text("头像").font(.system(size: 11, weight: effects.snapshot.avatarMode != "head_overlay" ? .bold : .regular))
+                                .foregroundColor(effects.snapshot.avatarMode != "head_overlay" ? ink : .white)
+                                .padding(.horizontal, 14).padding(.vertical, 4)
+                                .background(effects.snapshot.avatarMode != "head_overlay" ? accent : Color.clear).cornerRadius(12)
+                        }.accessibilityIdentifier("avatar-mode-bg")
+                        Button { effects.snapshot.avatarMode = "head_overlay" } label: {
+                            Text("AR头套").font(.system(size: 11, weight: effects.snapshot.avatarMode == "head_overlay" ? .bold : .regular))
+                                .foregroundColor(effects.snapshot.avatarMode == "head_overlay" ? ink : .white)
+                                .padding(.horizontal, 14).padding(.vertical, 4)
+                                .background(effects.snapshot.avatarMode == "head_overlay" ? accent : Color.clear).cornerRadius(12)
+                        }.accessibilityIdentifier("avatar-mode-ar")
+                    }.padding(2).background(Color(red: 0.17, green: 0.20, blue: 0.18).opacity(0.75)).cornerRadius(14)
+                    Spacer()
+                }.frame(height: 32)
+            } else {
+                HStack(spacing: 6) {
+                    Text(effects.currentTitle).font(.system(size: 11)).lineLimit(1).accessibilityIdentifier("effect-current-name")
+                    Slider(value: Binding(get: { Double(effects.currentSliderValue) }, set: { effects.currentSliderValue = Float($0) }), in: 0...1, step: 0.01)
+                        .accessibilityLabel("\(effects.currentTitle)强度").accessibilityIdentifier("effect-slider").disabled(!effects.amountEnabled)
+                    Text(effects.displayValue()).font(.system(size: 12, design: .monospaced)).foregroundColor(accent).frame(width: 30, alignment: .trailing).accessibilityIdentifier("effect-amount")
+                    if effects.canRestoreCurrent {
+                        Button("恢复默认") { effects.restoreCurrent() }.font(.system(size: 10)).foregroundColor(.secondary)
+                            .accessibilityLabel("\(effects.currentTitle)恢复默认").accessibilityIdentifier("restore-current")
+                    }
+                }.frame(height: 32)
+            }
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 5) {
@@ -364,12 +388,39 @@ struct EffectControls: View {
                                     effects.snapshot.studioLighting = item.key
                                 }
                             }
-                        default:
+                        case 13:
                             ForEach(Array(Effects.chromaKeys.enumerated()), id: \.offset) { idx, item in
                                 let picked = idx == effects.chromaSubTab
                                 let activeMode = !effects.snapshot.chromaMode.isEmpty && item.key == effects.snapshot.chromaMode && !picked
                                 choice(item.name, id: "chroma-" + item.key, selected: picked, adjusted: activeMode) {
                                     effects.selectChroma(item.key)
+                                }
+                            }
+                        default:
+                            let avatarItems = avatarStore.avatars
+                            ForEach(avatarItems) { item in
+                                let isHud = item.key == "avatar_hud"
+                                let picked = isHud ? effects.snapshot.avatarHud : effects.snapshot.avatar == item.key
+                                let pct = (!isHud && !item.key.isEmpty) ? avatarStore.downloadProgress[item.key] : nil
+                                let ready = isHud || item.key.isEmpty || avatarStore.isDownloaded(item.key)
+                                let title = pct != nil ? "\(item.name) \(pct!)%" : (ready ? item.name : "\(item.name) ↓")
+                                choice(title, id: "avatar-" + item.key, selected: picked, adjusted: pct != nil && !picked) {
+                                    if isHud {
+                                        effects.snapshot.avatarHud.toggle()
+                                    } else if item.key.isEmpty || avatarStore.isDownloaded(item.key) {
+                                        pendingAvatarDownloadId = nil
+                                        effects.snapshot.avatar = item.key
+                                    } else {
+                                        pendingAvatarDownloadId = item.key
+                                        avatarStore.download(avatarId: item.key) { result in
+                                            if case .success = result, pendingAvatarDownloadId == item.key {
+                                                pendingAvatarDownloadId = nil
+                                                effects.snapshot.avatar = item.key
+                                            } else if pendingAvatarDownloadId == item.key {
+                                                pendingAvatarDownloadId = nil
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -379,6 +430,7 @@ struct EffectControls: View {
                     .onAppear {
                         proxy.scrollTo(selectedID, anchor: .center)
                         stickerStore.refreshManifest()
+                        avatarStore.refreshManifest()
                     }
             }.frame(height: 36)
             HStack(spacing: 4) {
@@ -387,6 +439,7 @@ struct EffectControls: View {
                         ForEach(Array(categories.enumerated()), id: \.offset) { index, name in
                             Button {
                                 if index == 8 || index == 9 { stickerStore.refreshManifest() }
+                                if index == 14 { avatarStore.refreshManifest() }
                                 effects.category = index
                             } label: {
                                 Text(name).font(.system(size: 12, weight: effects.category == index ? .bold : .regular))

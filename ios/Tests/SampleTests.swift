@@ -137,12 +137,21 @@ final class SampleTests: XCTestCase {
         XCTAssertEqual(effects.snapshot.chromaMode, "blue")
         XCTAssertEqual(effects.snapshot.background, "studio")
         XCTAssertTrue(effects.amountEnabled)
+        effects.category = 14
+        effects.snapshot.avatar = "sb_shiba"
+        effects.snapshot.avatarMode = "head_overlay"
+        effects.snapshot.avatarHud = true
+        XCTAssertFalse(effects.amountEnabled)
+        XCTAssertEqual(effects.currentTitle, "3D 头像")
         effects.reset()
         XCTAssertEqual(effects.snapshot.blush, "")
         XCTAssertEqual(effects.snapshot.eyebrow, "")
         XCTAssertEqual(effects.snapshot.eyeMakeup, "")
         XCTAssertEqual(effects.snapshot.sticker, "")
         XCTAssertFalse(effects.snapshot.anchorHud)
+        XCTAssertEqual(effects.snapshot.avatar, "")
+        XCTAssertEqual(effects.snapshot.avatarMode, "replace_bg")
+        XCTAssertFalse(effects.snapshot.avatarHud)
         XCTAssertEqual(effects.snapshot.lowLight, "")
         XCTAssertEqual(effects.snapshot.chromaMode, "")
     }
@@ -261,8 +270,49 @@ final class SampleTests: XCTestCase {
         XCTAssertTrue(pipeline.process(input).0 === input, "Holding compare shows the camera frame itself")
         held.original = false; pipeline.update(held)
         XCTAssertFalse(pipeline.process(input).0 === input, "Releasing compare restores the effect")
+    }
 
+    func testAvatarProceduralMetalRendering() throws {
+        guard BeautyFrameProcessor.licenseUsable() else { throw XCTSkip("3D Avatar Metal test requires a valid app-bound SDK license") }
+        var buffer: CVPixelBuffer?
+        XCTAssertEqual(CVPixelBufferCreate(kCFAllocatorDefault, 128, 128, kCVPixelFormatType_32BGRA,
+            [kCVPixelBufferIOSurfacePropertiesKey as String: [:], kCVPixelBufferMetalCompatibilityKey as String: true] as CFDictionary, &buffer), kCVReturnSuccess)
+        let input = try XCTUnwrap(buffer)
+        CVPixelBufferLockBaseAddress(input, [])
+        let bytes = CVPixelBufferGetBaseAddress(input)!.assumingMemoryBound(to: UInt8.self)
+        let stride = CVPixelBufferGetBytesPerRow(input)
+        for y in 0..<128 { for x in 0..<128 {
+            let idx = y * stride + x * 4
+            bytes[idx] = 40; bytes[idx + 1] = 60; bytes[idx + 2] = 90; bytes[idx + 3] = 255
+        } }
+        CVPixelBufferUnlockBaseAddress(input, [])
+        let original = rows(input)
+        let processor = try XCTUnwrap(BeautyFrameProcessor(assets: try SampleSPMResources.assets.get().path,
+            shaders: SnapBeautyResources.shaders.path))
+        var neutral = EffectSnapshot()
+        for item in Effects.skin + Effects.shape { neutral.values[item.index] = item.neutral }
+        neutral.style = ""; neutral.values[36] = 0; neutral.values[37] = 0
 
+        // 1. ReplaceBg mode renders 3D Avatar on pure white background (top-left pixel becomes white, center has shaded mesh).
+        processor.setAvatarHudEnabled(true)
+        processor.setAvatarPath(":procedural", mode: "replace_bg")
+        let bgOut = try XCTUnwrap(processor.process(input, values: neutral.sdkValues, style: nil, filter: nil, maxFaces: 1))
+        let bgRows = rows(bgOut)
+        XCTAssertNotEqual(bgRows, original, "3D Avatar replace_bg must render onto Metal output")
+        XCTAssertGreaterThan(bgRows[0], 240, "3D Avatar replace_bg background should be pure white")
+
+        // 2. HeadOverlay mode switches cleanly on the same asset without error.
+        processor.setAvatarPath(":procedural", mode: "head_overlay")
+        let arOut = try XCTUnwrap(processor.process(input, values: neutral.sdkValues, style: nil, filter: nil, maxFaces: 1))
+        let arRows = rows(arOut)
+        XCTAssertNotEqual(arRows, original, "3D Avatar head_overlay must composite over camera input")
+        XCTAssertLessThan(arRows[0], 120, "3D Avatar head_overlay should preserve dark camera background at corner")
+
+        // 3. Clearing avatar restores neutral pass-through output cleanly.
+        processor.setAvatarPath(nil, mode: nil)
+        processor.setAvatarHudEnabled(false)
+        let clearedOut = try XCTUnwrap(processor.process(input, values: neutral.sdkValues, style: nil, filter: nil, maxFaces: 1))
+        XCTAssertEqual(rows(clearedOut), original, "Clearing 3D Avatar restores neutral output")
     }
 
     func testAllMakeupStylesOnLocalFace() throws {
