@@ -417,7 +417,9 @@
     if (_stickerId.length == 0) {
         [_engine clearSticker];
     } else {
-        NSString *path = [[_assets stringByAppendingPathComponent:@"stickers"] stringByAppendingPathComponent:_stickerId];
+        NSString *path = [_stickerId hasPrefix:@"/"]
+            ? _stickerId
+            : [[_assets stringByAppendingPathComponent:@"stickers"] stringByAppendingPathComponent:_stickerId];
         NSError *err = nil;
         if (![_engine setStickerPath:path error:&err]) {
             NSLog(@"SnapBeautySamples: setStickerPath failed (%@): %@", path, err);

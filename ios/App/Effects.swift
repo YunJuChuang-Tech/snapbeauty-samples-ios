@@ -83,64 +83,14 @@ enum Effects {
         let name: String
         let category: String
         let description: String
+        let archiveFormat: String
+        let archiveUrl: String
+        let archiveSha256: String
+        let archiveBytes: Int64
     }
-    static let stickerCatalog: [StickerMeta] = {
-        struct Manifest: Decodable {
-            struct Entry: Decodable {
-                let id: String
-                let name: String?
-                let category: String?
-                let description: String?
-            }
-            let packs: [Entry]
-        }
-        struct PackConfig: Decodable {
-            let id: String?
-            let name: String?
-            let category: String?
-            let description: String?
-        }
-        let dir = Bundle.main.bundleURL.appendingPathComponent("Assets/stickers")
-        var list: [StickerMeta] = []
-        var seen = Set<String>()
-        if let data = try? Data(contentsOf: dir.appendingPathComponent("manifest.json")),
-           let manifest = try? JSONDecoder().decode(Manifest.self, from: data) {
-            for p in manifest.packs where seen.insert(p.id).inserted {
-                list.append(StickerMeta(
-                    id: p.id,
-                    name: p.name ?? p.id,
-                    category: p.category ?? "face",
-                    description: p.description ?? ""
-                ))
-            }
-        }
-        // Also auto-discover any custom user-dropped `<pack_id>/config.json` not listed in manifest.json.
-        if let children = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) {
-            for folder in children.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
-                let cfgURL = folder.appendingPathComponent("config.json")
-                guard let data = try? Data(contentsOf: cfgURL),
-                      let cfg = try? JSONDecoder().decode(PackConfig.self, from: data) else { continue }
-                let pid = cfg.id ?? folder.lastPathComponent
-                if seen.insert(pid).inserted {
-                    list.append(StickerMeta(
-                        id: pid,
-                        name: cfg.name ?? pid,
-                        category: cfg.category ?? "face",
-                        description: cfg.description ?? ""
-                    ))
-                }
-            }
-        }
-        return list
-    }()
-    static let stickers: [EffectChoice] = {
-        let items = stickerCatalog.filter { $0.category != "gesture" }.map { EffectChoice(key: $0.id, name: $0.name) }
-        return [.init(key: "", name: "关闭"), .init(key: "anchor_hud", name: "锚点 HUD")] + items
-    }()
-    static let gestures: [EffectChoice] = {
-        let items = stickerCatalog.filter { $0.category == "gesture" }.map { EffectChoice(key: $0.id, name: $0.name) }
-        return [.init(key: "", name: "关闭"), .init(key: "anchor_hud", name: "手势 HUD")] + items
-    }()
+    static var stickerCatalog: [StickerMeta] { StickerAssetStore.shared.catalogSnapshot() }
+    static var stickers: [EffectChoice] { StickerAssetStore.shared.stickers }
+    static var gestures: [EffectChoice] { StickerAssetStore.shared.gestures }
     static let lowLights: [EffectChoice] = [
         .init(key: "", name: "关闭"),
         .init(key: "auto", name: "智能暗光"),
@@ -449,4 +399,282 @@ final class EffectsStore: ObservableObject {
 
 extension NSLock {
     func locked<T>(_ action: () throws -> T) rethrows -> T { lock(); defer { unlock() }; return try action() }
+}
+
+final class StickerAssetStore: NSObject, ObservableObject {
+    static let shared = StickerAssetStore()
+
+    private static let defaultManifestURL = "https://downloads.snapbeauty.cn/samples/stickers/v2/manifest.json"
+    private static let refreshMinInterval: TimeInterval = 60
+
+    @Published private(set) var stickers: [EffectChoice] = [.init(key: "", name: "关闭"), .init(key: "anchor_hud", name: "锚点 HUD")]
+    @Published private(set) var gestures: [EffectChoice] = [.init(key: "", name: "关闭"), .init(key: "anchor_hud", name: "手势 HUD")]
+    @Published private(set) var downloadProgress: [String: Int] = [:]
+
+    private let stateLock = NSLock()
+    private var catalog: [Effects.StickerMeta] = []
+    private var manifestURLString: String = StickerAssetStore.defaultManifestURL
+    private var manifestSha256: String = ""
+    private var lastFetchAt: Date = .distantPast
+    private var isFetchingManifest = false
+    private var inFlightCompletions: [String: [(Result<String, Error>) -> Void]] = [:]
+
+    private struct RawManifest: Decodable {
+        struct Entry: Decodable {
+            let id: String
+            let name: String?
+            let category: String?
+            let description: String?
+            let triggers: [String]?
+            let archiveFormat: String?
+            let archiveUrl: String?
+            let archiveSha256: String?
+            let archiveBytes: Int64?
+        }
+        let schema: Int?
+        let manifestUrl: String?
+        let packs: [Entry]
+    }
+    private struct PackConfig: Decodable {
+        let id: String?
+        let name: String?
+        let category: String?
+        let description: String?
+    }
+
+    private override init() {
+        super.init()
+        loadInitialManifest()
+    }
+
+    func catalogSnapshot() -> [Effects.StickerMeta] {
+        stateLock.locked { catalog }
+    }
+
+    private func bundledStickersDir() -> URL {
+        Bundle.main.bundleURL.appendingPathComponent("Assets/stickers")
+    }
+
+    private func cacheRoot(sub: String) -> URL {
+        let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
+            ?? URL(fileURLWithPath: NSTemporaryDirectory())
+        let dir = base.appendingPathComponent(sub, isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
+
+    private func manifestCacheURL() -> URL {
+        cacheRoot(sub: "stickers-manifest-v1").appendingPathComponent("manifest.json")
+    }
+
+    private func targetFileURL(for meta: Effects.StickerMeta) -> URL {
+        let ext = meta.archiveFormat == "bundle" ? "bundle" : "zip"
+        let rev = meta.archiveSha256.count >= 12 ? String(meta.archiveSha256.prefix(12)) : "v1"
+        return cacheRoot(sub: "stickers-dl-v1").appendingPathComponent("\(meta.id)_\(rev).\(ext)")
+    }
+
+    private func sha256Hex(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    private func parseManifest(data: Data) -> (String, [Effects.StickerMeta])? {
+        guard let decoded = try? JSONDecoder().decode(RawManifest.self, from: data) else { return nil }
+        if let s = decoded.schema, s != 1 { return nil }
+        guard !decoded.packs.isEmpty else { return nil }
+        var list: [Effects.StickerMeta] = []
+        var seen = Set<String>()
+        for p in decoded.packs where !p.id.isEmpty && seen.insert(p.id).inserted {
+            let isGesture = (p.category == "gesture") || (p.triggers?.contains(where: { $0.hasPrefix("gesture_") }) ?? false)
+            list.append(Effects.StickerMeta(
+                id: p.id,
+                name: p.name ?? p.id,
+                category: isGesture ? "gesture" : (p.category ?? "face"),
+                description: p.description ?? "",
+                archiveFormat: p.archiveFormat ?? "zip",
+                archiveUrl: p.archiveUrl ?? "",
+                archiveSha256: p.archiveSha256 ?? "",
+                archiveBytes: p.archiveBytes ?? 0
+            ))
+        }
+        guard !list.isEmpty else { return nil }
+        // Backward compatibility: also discover any user-dropped local `<pack_id>/config.json`.
+        let dir = bundledStickersDir()
+        if let children = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) {
+            for folder in children.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
+                let cfgURL = folder.appendingPathComponent("config.json")
+                guard let cfgData = try? Data(contentsOf: cfgURL),
+                      let cfg = try? JSONDecoder().decode(PackConfig.self, from: cfgData) else { continue }
+                let pid = cfg.id ?? folder.lastPathComponent
+                if seen.insert(pid).inserted {
+                    list.append(Effects.StickerMeta(
+                        id: pid,
+                        name: cfg.name ?? pid,
+                        category: cfg.category ?? "face",
+                        description: cfg.description ?? "",
+                        archiveFormat: "",
+                        archiveUrl: "",
+                        archiveSha256: "",
+                        archiveBytes: 0
+                    ))
+                }
+            }
+        }
+        let remoteURL = (decoded.manifestUrl?.hasPrefix("https://") == true) ? decoded.manifestUrl! : Self.defaultManifestURL
+        return (remoteURL, list)
+    }
+
+    private func applyCatalog(_ list: [Effects.StickerMeta], manifestURL: String, sha: String) {
+        stateLock.locked {
+            catalog = list
+            manifestURLString = manifestURL
+            manifestSha256 = sha
+        }
+        let faceItems = list.filter { $0.category != "gesture" }.map { EffectChoice(key: $0.id, name: $0.name) }
+        let gestureItems = list.filter { $0.category == "gesture" }.map { EffectChoice(key: $0.id, name: $0.name) }
+        let nextStickers = [EffectChoice(key: "", name: "关闭"), EffectChoice(key: "anchor_hud", name: "锚点 HUD")] + faceItems
+        let nextGestures = [EffectChoice(key: "", name: "关闭"), EffectChoice(key: "anchor_hud", name: "手势 HUD")] + gestureItems
+        if Thread.isMainThread {
+            stickers = nextStickers
+            gestures = nextGestures
+        } else {
+            DispatchQueue.main.async {
+                self.stickers = nextStickers
+                self.gestures = nextGestures
+            }
+        }
+    }
+
+    private func loadInitialManifest() {
+        let cachedURL = manifestCacheURL()
+        if let data = try? Data(contentsOf: cachedURL), !data.isEmpty, data.count <= 512 * 1024,
+           let (url, list) = parseManifest(data: data) {
+            applyCatalog(list, manifestURL: url, sha: sha256Hex(data))
+            return
+        }
+        let bundledURL = bundledStickersDir().appendingPathComponent("manifest.json")
+        if let data = try? Data(contentsOf: bundledURL), let (url, list) = parseManifest(data: data) {
+            applyCatalog(list, manifestURL: url, sha: sha256Hex(data))
+        }
+    }
+
+    func resolveLocalPath(for packId: String) -> String? {
+        guard !packId.isEmpty else { return nil }
+        let meta = stateLock.locked { catalog.first(where: { $0.id == packId }) }
+        if let meta, !meta.archiveUrl.isEmpty {
+            let fileURL = targetFileURL(for: meta)
+            if let attrs = try? FileManager.default.attributesOfItem(atPath: fileURL.path),
+               let size = attrs[.size] as? Int64, size > 0,
+               (meta.archiveBytes <= 0 || size == meta.archiveBytes) {
+                return fileURL.path
+            }
+        }
+        let bundledDir = bundledStickersDir().appendingPathComponent(packId)
+        if FileManager.default.fileExists(atPath: bundledDir.appendingPathComponent("config.json").path) {
+            return bundledDir.path
+        }
+        return nil
+    }
+
+    func isDownloaded(_ packId: String) -> Bool {
+        resolveLocalPath(for: packId) != nil
+    }
+
+    func refreshManifest(force: Bool = false) {
+        let now = Date()
+        let urlString: String? = stateLock.locked {
+            if isFetchingManifest { return nil }
+            if !force && now.timeIntervalSince(lastFetchAt) < Self.refreshMinInterval { return nil }
+            isFetchingManifest = true
+            lastFetchAt = now
+            return manifestURLString
+        }
+        guard let urlString, let url = URL(string: urlString) else { return }
+        var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8)
+        req.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+        URLSession.shared.dataTask(with: req) { [weak self] data, response, _ in
+            guard let self else { return }
+            defer { self.stateLock.locked { self.isFetchingManifest = false } }
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200,
+                  let data, !data.isEmpty, data.count <= 512 * 1024 else { return }
+            let sha = self.sha256Hex(data)
+            let unchanged = self.stateLock.locked { sha == self.manifestSha256 }
+            if unchanged { return }
+            guard let (nextURL, list) = self.parseManifest(data: data) else { return }
+            let target = self.manifestCacheURL()
+            let tmp = target.appendingPathExtension("tmp")
+            if (try? data.write(to: tmp, options: .atomic)) != nil {
+                try? FileManager.default.removeItem(at: target)
+                try? FileManager.default.moveItem(at: tmp, to: target)
+            }
+            self.applyCatalog(list, manifestURL: nextURL, sha: sha)
+        }.resume()
+    }
+
+    func download(packId: String, completion: @escaping (Result<String, Error>) -> Void) {
+        if let existing = resolveLocalPath(for: packId) {
+            DispatchQueue.main.async { completion(.success(existing)) }
+            return
+        }
+        guard let meta = stateLock.locked({ catalog.first(where: { $0.id == packId }) }),
+              !meta.archiveUrl.isEmpty, let url = URL(string: meta.archiveUrl) else {
+            DispatchQueue.main.async { completion(.failure(CocoaError(.fileNoSuchFile))) }
+            return
+        }
+        let shouldStart: Bool = stateLock.locked {
+            if inFlightCompletions[packId] != nil {
+                inFlightCompletions[packId]?.append(completion)
+                return false
+            }
+            inFlightCompletions[packId] = [completion]
+            return true
+        }
+        guard shouldStart else { return }
+        DispatchQueue.main.async { self.downloadProgress[packId] = 0 }
+
+        var obs: NSKeyValueObservation?
+        let task = URLSession.shared.downloadTask(with: url) { [weak self] tempURL, response, error in
+            obs?.invalidate()
+            guard let self else { return }
+            let result: Result<String, Error> = {
+                if let error { return .failure(error) }
+                guard let http = response as? HTTPURLResponse, http.statusCode == 200, let tempURL else {
+                    return .failure(CocoaError(.fileReadUnknown))
+                }
+                do {
+                    let data = try Data(contentsOf: tempURL)
+                    if meta.archiveBytes > 0 && Int64(data.count) != meta.archiveBytes {
+                        return .failure(CocoaError(.fileReadCorruptFile))
+                    }
+                    if !meta.archiveSha256.isEmpty && self.sha256Hex(data).lowercased() != meta.archiveSha256.lowercased() {
+                        return .failure(CocoaError(.fileReadCorruptFile))
+                    }
+                    let finalURL = self.targetFileURL(for: meta)
+                    let dir = finalURL.deletingLastPathComponent()
+                    let prefix = "\(meta.id)_"
+                    if let olds = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) {
+                        for old in olds where old.lastPathComponent.hasPrefix(prefix) && old != finalURL {
+                            try? FileManager.default.removeItem(at: old)
+                        }
+                    }
+                    try? FileManager.default.removeItem(at: finalURL)
+                    try data.write(to: finalURL, options: .atomic)
+                    return .success(finalURL.path)
+                } catch {
+                    return .failure(error)
+                }
+            }()
+            let callbacks = self.stateLock.locked { self.inFlightCompletions.removeValue(forKey: packId) ?? [] }
+            DispatchQueue.main.async {
+                self.downloadProgress.removeValue(forKey: packId)
+                callbacks.forEach { $0(result) }
+            }
+        }
+        obs = task.progress.observe(\.fractionCompleted, options: [.new]) { [weak self] prog, _ in
+            let pct = min(99, max(0, Int((prog.fractionCompleted * 100.0).rounded())))
+            DispatchQueue.main.async {
+                if self?.downloadProgress[packId] != pct { self?.downloadProgress[packId] = pct }
+            }
+        }
+        task.resume()
+    }
 }

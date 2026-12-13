@@ -204,7 +204,9 @@ private struct PanelTop: PreferenceKey {
 
 struct EffectControls: View {
     @ObservedObject var effects: EffectsStore
+    @ObservedObject private var stickerStore = StickerAssetStore.shared
     @State private var settingsPresented = false
+    @State private var pendingDownloadId: String? = nil
     private let categories = ["美肤", "美型", "妆容", "滤镜", "口红", "腮红", "眉毛", "眼妆", "贴纸", "手势", "暗光", "背景", "追光", "绿幕"]
     private var selectedID: String {
         switch effects.category {
@@ -289,21 +291,59 @@ struct EffectControls: View {
                                 }
                             }
                         case 8:
-                            let hasFaceSticker = Effects.stickers.contains(where: { !$0.key.isEmpty && $0.key != "anchor_hud" && $0.key == effects.snapshot.sticker })
-                            ForEach(Effects.stickers) { item in
+                            let faceItems = stickerStore.stickers
+                            let hasFaceSticker = faceItems.contains(where: { !$0.key.isEmpty && $0.key != "anchor_hud" && $0.key == effects.snapshot.sticker })
+                            ForEach(faceItems) { item in
                                 let isAnchor = item.key == "anchor_hud"
                                 let picked = isAnchor ? effects.snapshot.anchorHud : (item.key.isEmpty ? !hasFaceSticker : effects.snapshot.sticker == item.key)
-                                choice(item.name, id: "sticker-" + item.key, selected: picked) {
-                                    if isAnchor { effects.snapshot.anchorHud.toggle() } else { effects.snapshot.sticker = item.key }
+                                let pct = (!isAnchor && !item.key.isEmpty) ? stickerStore.downloadProgress[item.key] : nil
+                                let ready = isAnchor || item.key.isEmpty || stickerStore.isDownloaded(item.key)
+                                let title = pct != nil ? "\(item.name) \(pct!)%" : (ready ? item.name : "\(item.name) ↓")
+                                choice(title, id: "sticker-" + item.key, selected: picked, adjusted: pct != nil && !picked) {
+                                    if isAnchor {
+                                        effects.snapshot.anchorHud.toggle()
+                                    } else if item.key.isEmpty || stickerStore.isDownloaded(item.key) {
+                                        pendingDownloadId = nil
+                                        effects.snapshot.sticker = item.key
+                                    } else {
+                                        pendingDownloadId = item.key
+                                        stickerStore.download(packId: item.key) { result in
+                                            if case .success = result, pendingDownloadId == item.key {
+                                                pendingDownloadId = nil
+                                                effects.snapshot.sticker = item.key
+                                            } else if pendingDownloadId == item.key {
+                                                pendingDownloadId = nil
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         case 9:
-                            let hasGesture = Effects.gestures.contains(where: { !$0.key.isEmpty && $0.key != "anchor_hud" && $0.key == effects.snapshot.sticker })
-                            ForEach(Effects.gestures) { item in
+                            let gestureItems = stickerStore.gestures
+                            let hasGesture = gestureItems.contains(where: { !$0.key.isEmpty && $0.key != "anchor_hud" && $0.key == effects.snapshot.sticker })
+                            ForEach(gestureItems) { item in
                                 let isAnchor = item.key == "anchor_hud"
                                 let picked = isAnchor ? effects.snapshot.anchorHud : (item.key.isEmpty ? !hasGesture : effects.snapshot.sticker == item.key)
-                                choice(item.name, id: "gesture-" + item.key, selected: picked) {
-                                    if isAnchor { effects.snapshot.anchorHud.toggle() } else { effects.snapshot.sticker = item.key }
+                                let pct = (!isAnchor && !item.key.isEmpty) ? stickerStore.downloadProgress[item.key] : nil
+                                let ready = isAnchor || item.key.isEmpty || stickerStore.isDownloaded(item.key)
+                                let title = pct != nil ? "\(item.name) \(pct!)%" : (ready ? item.name : "\(item.name) ↓")
+                                choice(title, id: "gesture-" + item.key, selected: picked, adjusted: pct != nil && !picked) {
+                                    if isAnchor {
+                                        effects.snapshot.anchorHud.toggle()
+                                    } else if item.key.isEmpty || stickerStore.isDownloaded(item.key) {
+                                        pendingDownloadId = nil
+                                        effects.snapshot.sticker = item.key
+                                    } else {
+                                        pendingDownloadId = item.key
+                                        stickerStore.download(packId: item.key) { result in
+                                            if case .success = result, pendingDownloadId == item.key {
+                                                pendingDownloadId = nil
+                                                effects.snapshot.sticker = item.key
+                                            } else if pendingDownloadId == item.key {
+                                                pendingDownloadId = nil
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         case 10:
@@ -336,13 +376,19 @@ struct EffectControls: View {
                     }.padding(.horizontal, 2).frame(height: 34)
                 }.accessibilityIdentifier("effect-options")
                     .onChange(of: selectedID) { id in withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(id, anchor: .center) } }
-                    .onAppear { proxy.scrollTo(selectedID, anchor: .center) }
+                    .onAppear {
+                        proxy.scrollTo(selectedID, anchor: .center)
+                        stickerStore.refreshManifest()
+                    }
             }.frame(height: 36)
             HStack(spacing: 4) {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 2) {
                         ForEach(Array(categories.enumerated()), id: \.offset) { index, name in
-                            Button { effects.category = index } label: {
+                            Button {
+                                if index == 8 || index == 9 { stickerStore.refreshManifest() }
+                                effects.category = index
+                            } label: {
                                 Text(name).font(.system(size: 12, weight: effects.category == index ? .bold : .regular))
                                     .lineLimit(1).fixedSize()
                                     .foregroundColor(effects.category == index ? accent : .secondary)
