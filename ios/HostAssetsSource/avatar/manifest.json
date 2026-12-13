@@ -23,58 +23,58 @@
     },
     {
       "id": "sb_shiba",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": "奶油柴犬",
       "mode": "replace_bg",
       "archiveFormat": "bundle",
-      "archiveFile": "sb_shiba-1.0.0.bundle",
-      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/sb_shiba-1.0.0.bundle",
-      "archiveBytes": 926887,
-      "archiveSha256": "f418c35befb9fed8e5322ccc4b1ea2d6601acb3f49cb3a20881b68864bce5cf9"
+      "archiveFile": "sb_shiba-1.1.0.bundle",
+      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/sb_shiba-1.1.0.bundle",
+      "archiveBytes": 945972,
+      "archiveSha256": "03b6b2f04c6fff898f104267ed461d04bb79127d515e2a0206d9d7b3c82546e8"
     },
     {
       "id": "sb_cat_orange",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": "招财橘猫",
       "mode": "replace_bg",
       "archiveFormat": "bundle",
-      "archiveFile": "sb_cat_orange-1.0.0.bundle",
-      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/sb_cat_orange-1.0.0.bundle",
-      "archiveBytes": 998245,
-      "archiveSha256": "34bfd402bc95b150010694c950bd9a59d1b817f3d755c06ca9053f6733429b75"
+      "archiveFile": "sb_cat_orange-1.1.0.bundle",
+      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/sb_cat_orange-1.1.0.bundle",
+      "archiveBytes": 1016216,
+      "archiveSha256": "2d9dc09b2e9a05d26012c4adda5552ed37a7a6f1686b17eb6ba40052665cb74f"
     },
     {
       "id": "sb_fox",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": "森林小狐",
       "mode": "replace_bg",
       "archiveFormat": "bundle",
-      "archiveFile": "sb_fox-1.0.0.bundle",
-      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/sb_fox-1.0.0.bundle",
-      "archiveBytes": 972303,
-      "archiveSha256": "809bdcc544f5584952e340aeb393968f5d3af2c758fcb8d46e1f7d6540c7c736"
+      "archiveFile": "sb_fox-1.1.0.bundle",
+      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/sb_fox-1.1.0.bundle",
+      "archiveBytes": 989885,
+      "archiveSha256": "0d60d98e916704091a1a9603b232be5841c6f7169de3bbc6e60517b668021df9"
     },
     {
       "id": "sb_panda",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": "国宝熊猫",
       "mode": "replace_bg",
       "archiveFormat": "bundle",
-      "archiveFile": "sb_panda-1.0.0.bundle",
-      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/sb_panda-1.0.0.bundle",
-      "archiveBytes": 896459,
-      "archiveSha256": "64b887fcf9647fa6897b9a75abe9dbbf9c205abe2e12118cd83d40cc1abda833"
+      "archiveFile": "sb_panda-1.1.0.bundle",
+      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/sb_panda-1.1.0.bundle",
+      "archiveBytes": 915526,
+      "archiveSha256": "689a770e56db31e43555f1cb1a954a5053d8824a392ea239dbadb89cfd1a4849"
     },
     {
       "id": "sb_bunny",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": "樱花垂耳兔",
       "mode": "replace_bg",
       "archiveFormat": "bundle",
-      "archiveFile": "sb_bunny-1.0.0.bundle",
-      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/sb_bunny-1.0.0.bundle",
-      "archiveBytes": 921211,
-      "archiveSha256": "f199bd12a39fc026bf3dda68b8d9e8f1b5f1c7f7faeb7dc95de135cf0eef974f"
+      "archiveFile": "sb_bunny-1.1.0.bundle",
+      "archiveUrl": "https://downloads.snapbeauty.cn/samples/avatar/v1/sb_bunny-1.1.0.bundle",
+      "archiveBytes": 939309,
+      "archiveSha256": "43a830a92505f343e89c41db957ace23f860d451a53da67f3f0a86f372208ec3"
     },
     {
       "id": "web_chibi_06",
