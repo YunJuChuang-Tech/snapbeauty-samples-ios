@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/YunJuChuang-Tech/snapbeauty-ios-sdk.git",
       "state" : {
-        "revision" : "5246ad8626a755ada43efc434948cb7384414778",
-        "version" : "1.4.5"
+        "revision" : "8792775410f581d89456171f646fd04e8bf160d0",
+        "version" : "1.4.6"
       }
     }
   ],
