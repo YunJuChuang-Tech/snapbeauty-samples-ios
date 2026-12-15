@@ -209,7 +209,7 @@ struct EffectSnapshot: Equatable {
     var sticker = ""
     var anchorHud = false
     var avatar = ""
-    var avatarMode = "replace_bg"
+    var avatarMode = "head_overlay"
     var avatarHud = false
     var lowLight = ""
     var lowLightStrength: Float = 1.0

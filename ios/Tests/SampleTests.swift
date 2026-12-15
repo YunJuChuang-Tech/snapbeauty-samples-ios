@@ -139,7 +139,7 @@ final class SampleTests: XCTestCase {
         XCTAssertTrue(effects.amountEnabled)
         effects.category = 14
         effects.snapshot.avatar = "sb_shiba"
-        effects.snapshot.avatarMode = "head_overlay"
+        effects.snapshot.avatarMode = "replace_bg"
         effects.snapshot.avatarHud = true
         XCTAssertFalse(effects.amountEnabled)
         XCTAssertEqual(effects.currentTitle, "3D 头像")
@@ -150,7 +150,7 @@ final class SampleTests: XCTestCase {
         XCTAssertEqual(effects.snapshot.sticker, "")
         XCTAssertFalse(effects.snapshot.anchorHud)
         XCTAssertEqual(effects.snapshot.avatar, "")
-        XCTAssertEqual(effects.snapshot.avatarMode, "replace_bg")
+        XCTAssertEqual(effects.snapshot.avatarMode, "head_overlay")
         XCTAssertFalse(effects.snapshot.avatarHud)
         XCTAssertEqual(effects.snapshot.lowLight, "")
         XCTAssertEqual(effects.snapshot.chromaMode, "")
