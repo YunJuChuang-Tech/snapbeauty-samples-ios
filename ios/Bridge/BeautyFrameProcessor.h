@@ -23,6 +23,9 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)setEyeMakeup:(nullable NSString *)eyeKey strength:(float)strength;
 - (void)setSticker:(nullable NSString *)packId;
 - (void)setAnchorHudEnabled:(BOOL)enabled;
+- (void)setBlendshapeModelPath:(nullable NSString *)path;
+- (void)setAvatarPath:(nullable NSString *)path mode:(nullable NSString *)mode;
+- (void)setAvatarHudEnabled:(BOOL)enabled;
 - (void)setLowLight:(nullable NSString *)preset strength:(float)strength;
 - (void)setFrameBudgetMs:(float)budgetMs;
 - (void)resetTracking;

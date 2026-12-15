@@ -43,6 +43,14 @@
     BOOL _anchorApplied;
     NSString *_anchorSummary;
     NSString *_handSummary;
+    NSString *_blendshapeModelPath;
+    BOOL _blendshapeModelApplied;
+    NSString *_avatarPath;
+    NSString *_avatarMode;
+    BOOL _avatarApplied;
+    BOOL _avatarHudEnabled;
+    BOOL _avatarHudApplied;
+    NSString *_avatarSummary;
     NSString *_lowLightKey;
     float _lowLightStrength;
     BOOL _lowLightApplied;
@@ -91,6 +99,7 @@
     NSMutableArray<NSString *> *parts = [NSMutableArray array];
     if (_anchorHudEnabled && _handSummary.length > 0) [parts addObject:_handSummary];
     if (_anchorHudEnabled && _anchorSummary.length > 0) [parts addObject:_anchorSummary];
+    if (_avatarHudEnabled && _avatarSummary.length > 0) [parts addObject:_avatarSummary];
     if ([_chromaMode isEqualToString:@"green"]) [parts addObject:@"绿幕"];
     else if ([_chromaMode isEqualToString:@"blue"]) [parts addObject:@"蓝幕"];
     if ([_lowLightKey isEqualToString:@"auto"] && _lowLightStrength > 0.001f) [parts addObject:@"暗光"];
@@ -130,12 +139,18 @@
         _chromaApplied = NO;
         _stickerApplied = NO;
         _anchorApplied = NO;
+        _blendshapeModelApplied = NO;
+        _avatarApplied = NO;
+        _avatarHudApplied = NO;
         _lowLightApplied = NO;
         [self applyBackgroundToEngine];
         [self applyStudioLightingToEngine];
         [self applyChromaKeyToEngine];
         [self applyStickerToEngine];
         [self applyAnchorListenerToEngine];
+        [self applyBlendshapeModelToEngine];
+        [self applyAvatarToEngine];
+        [self applyAvatarHudToEngine];
         [self applyLowLightToEngine];
     }
     _engine.maxFaces = maxFaces;
@@ -506,6 +521,74 @@ static NSString *SBHandGestureLabel(SnapBeautyHandGesture g) {
     _anchorHudEnabled = enabled;
     [self applyAnchorListenerToEngine];
 }
+- (void)applyBlendshapeModelToEngine {
+    if (!_engine) return;
+    [_engine setBlendshapeModelPath:_blendshapeModelPath.length > 0 ? _blendshapeModelPath : nil];
+    _blendshapeModelApplied = YES;
+}
+- (void)setBlendshapeModelPath:(nullable NSString *)path {
+    NSString *normalized = path.length > 0 ? path : @"";
+    if (_blendshapeModelApplied && (_blendshapeModelPath == normalized || [_blendshapeModelPath isEqualToString:normalized])) return;
+    _blendshapeModelPath = [normalized copy];
+    [self applyBlendshapeModelToEngine];
+}
+- (void)applyAvatarToEngine {
+    if (!_engine) return;
+    if (_avatarPath.length == 0) {
+        [_engine clearAvatar];
+    } else {
+        SnapBeautyAvatarMode mode = [_avatarMode isEqualToString:@"head_overlay"]
+            ? SnapBeautyAvatarModeHeadOverlay
+            : SnapBeautyAvatarModeReplaceBg;
+        NSError *err = nil;
+        if (![_engine setAvatarAsset:_avatarPath mode:mode error:&err]) {
+            NSLog(@"SnapBeautySamples: setAvatarAsset failed (%@): %@", _avatarPath, err);
+            [_engine clearAvatar];
+        }
+    }
+    _avatarApplied = YES;
+}
+- (void)setAvatarPath:(nullable NSString *)path mode:(nullable NSString *)mode {
+    NSString *normPath = path.length > 0 ? path : @"";
+    NSString *normMode = [mode isEqualToString:@"head_overlay"] ? @"head_overlay" : @"replace_bg";
+    const BOOL samePath = (_avatarPath == normPath || [_avatarPath isEqualToString:normPath]);
+    const BOOL sameMode = (_avatarMode == normMode || [_avatarMode isEqualToString:normMode]);
+    if (_avatarApplied && samePath && (normPath.length == 0 || sameMode)) return;
+    _avatarPath = [normPath copy];
+    _avatarMode = [normMode copy];
+    [self applyAvatarToEngine];
+}
+- (void)applyAvatarHudToEngine {
+    if (!_engine) return;
+    if (!_avatarHudEnabled) {
+        _avatarSummary = @"";
+        [_engine setFaceBlendshapeListener:nil];
+    } else {
+        __weak BeautyFrameProcessor *weakSelf = self;
+        [_engine setFaceBlendshapeListener:^(NSArray<SnapBeautyFaceBlendshape *> *frames) {
+            BeautyFrameProcessor *strongSelf = weakSelf;
+            if (!strongSelf) return;
+            if (frames.count == 0) {
+                strongSelf->_avatarSummary = @"3D 无脸";
+                return;
+            }
+            SnapBeautyFaceBlendshape *f = frames.firstObject;
+            const float smile = 0.5f * ([f weightForName:@"mouthSmileLeft"] + [f weightForName:@"mouthSmileRight"]);
+            const float blink = 0.5f * ([f weightForName:@"eyeBlinkLeft"] + [f weightForName:@"eyeBlinkRight"]);
+            const float jaw = [f weightForName:@"jawOpen"];
+            strongSelf->_avatarSummary = [NSString stringWithFormat:@"3D 笑%02.0f 眨%02.0f 嘴%02.0f",
+                                          fminf(99.f, fmaxf(0.f, smile * 100.f)),
+                                          fminf(99.f, fmaxf(0.f, blink * 100.f)),
+                                          fminf(99.f, fmaxf(0.f, jaw * 100.f))];
+        }];
+    }
+    _avatarHudApplied = YES;
+}
+- (void)setAvatarHudEnabled:(BOOL)enabled {
+    if (_avatarHudApplied && _avatarHudEnabled == enabled) return;
+    _avatarHudEnabled = enabled;
+    [self applyAvatarHudToEngine];
+}
 - (void)applyLowLightToEngine {
     if (!_engine) return;
     SnapBeautyLowLightParams *params = nil;
@@ -548,6 +631,9 @@ static NSString *SBHandGestureLabel(SnapBeautyHandGesture g) {
     _chromaApplied = NO;
     _stickerApplied = NO;
     _anchorApplied = NO;
+    _blendshapeModelApplied = NO;
+    _avatarApplied = NO;
+    _avatarHudApplied = NO;
     _lowLightApplied = NO;
 }
 @end

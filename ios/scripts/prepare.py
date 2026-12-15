@@ -76,7 +76,7 @@ def host_assets():
         assets = source / "Assets"
         assets.mkdir(parents=True)
         # host-filters: CC BY-SA LUTs registered at runtime (registerFilter); attribution ships in the same folder.
-        for folder in ["makeup", "sample_makeup", "host-filters", "vbg", "stickers"]:
+        for folder in ["makeup", "sample_makeup", "host-filters", "vbg", "stickers", "avatar"]:
             if (host_assets / folder).is_dir():
                 shutil.copytree(host_assets / folder, assets / folder)
         license_file = LOCAL / "snapbeauty.license"
