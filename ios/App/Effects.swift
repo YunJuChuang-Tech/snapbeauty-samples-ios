@@ -139,15 +139,37 @@ enum Effects {
         return [.init(key: "", name: "无妆")] + manifest.styles.map { .init(key: $0.key, name: $0.name, makeupFilter: $0.filter) }
     }()
 
+    private static let sdkBundledFilterIDs: [String] = [
+        "bright1", "bright2", "bright4",
+        "cool1", "cool4", "cool11",
+        "fresh2", "fresh3",
+        "muted1", "natural1",
+        "peach1", "peach5",
+        "rose1", "rose2", "rose7", "rose8",
+        "stylized5",
+    ]
+
     static func filters(at assets: URL) -> [EffectChoice] {
         let families = ["bright": "明亮", "rose": "玫瑰", "stylized": "个性", "mono": "黑白", "cool": "冷调",
                         "peach": "蜜桃", "warm": "暖调", "fresh": "清新", "muted": "柔灰", "natural": "自然"]
-        // SDK built-in LUTs plus the CC BY-SA host filters this app registers itself (host-filters/luts).
-        let files = ["snapbeauty/luts", "host-filters/luts"].flatMap {
-            (try? FileManager.default.contentsOfDirectory(at: assets.appendingPathComponent($0), includingPropertiesForKeys: nil)) ?? []
+        let fm = FileManager.default
+        // SDK built-in LUTs (plaintext directory or encrypted snapbeauty_core.bundle) plus host filters.
+        let sdkPlain = ((try? fm.contentsOfDirectory(at: assets.appendingPathComponent("snapbeauty/luts"), includingPropertiesForKeys: nil)) ?? [])
+            .filter { $0.pathExtension == "png" }
+            .map { $0.deletingPathExtension().lastPathComponent }
+        let sdkKeys: [String]
+        if !sdkPlain.isEmpty {
+            sdkKeys = sdkPlain
+        } else if fm.fileExists(atPath: assets.appendingPathComponent("snapbeauty/snapbeauty_core.bundle").path) {
+            sdkKeys = sdkBundledFilterIDs
+        } else {
+            sdkKeys = []
         }
-        return [.init(key: "", name: "原色")] + files.filter { $0.pathExtension == "png" }.sorted { $0.lastPathComponent < $1.lastPathComponent }.map {
-            let key = $0.deletingPathExtension().lastPathComponent
+        let hostKeys = ((try? fm.contentsOfDirectory(at: assets.appendingPathComponent("host-filters/luts"), includingPropertiesForKeys: nil)) ?? [])
+            .filter { $0.pathExtension == "png" }
+            .map { $0.deletingPathExtension().lastPathComponent }
+        let keys = Array(Set(sdkKeys + hostKeys)).sorted()
+        return [.init(key: "", name: "原色")] + keys.map { key in
             let prefix = String(key.prefix { !$0.isNumber })
             return EffectChoice(key: key, name: (families[prefix] ?? "光谱") + " " + key.dropFirst(prefix.count))
         }
