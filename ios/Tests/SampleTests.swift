@@ -110,6 +110,10 @@ final class SampleTests: XCTestCase {
     func testSubMakeupStickerLowLightAndChromaKeyState() {
         let effects = EffectsStore()
         effects.category = 5
+        XCTAssertEqual(effects.snapshot.blush, "peach")
+        XCTAssertEqual(effects.displayValue(), "70")
+        effects.applyGenderPreset(true)
+        XCTAssertEqual(effects.snapshot.blush, "")
         XCTAssertFalse(effects.amountEnabled)
         effects.snapshot.blush = "rose"
         XCTAssertTrue(effects.amountEnabled)
@@ -143,8 +147,11 @@ final class SampleTests: XCTestCase {
         effects.snapshot.avatarHud = true
         XCTAssertFalse(effects.amountEnabled)
         XCTAssertEqual(effects.currentTitle, "3D 头像")
+        effects.applyGenderPreset(false)
+        effects.snapshot.blush = ""
         effects.reset()
-        XCTAssertEqual(effects.snapshot.blush, "")
+        XCTAssertEqual(effects.snapshot.blush, "peach")
+        XCTAssertEqual(effects.snapshot.blushStrength, 0.70)
         XCTAssertEqual(effects.snapshot.eyebrow, "")
         XCTAssertEqual(effects.snapshot.eyeMakeup, "")
         XCTAssertEqual(effects.snapshot.sticker, "")

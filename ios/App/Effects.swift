@@ -197,6 +197,7 @@ struct EffectSnapshot: Equatable {
         s.values[33] = 0.55; s.values[34] = 0.35; s.values[35] = 0.18; s.values[38] = 0.4
         s.style = ""; s.filter = ""; s.filterFollowsMakeup = false
         s.values[37] = 0.0
+        s.blush = ""; s.blushStrength = 0.50
         s.lipstick = "coral"; s.lipstickAmounts["coral"] = 0.26
         return s
     }
@@ -222,8 +223,8 @@ struct EffectSnapshot: Equatable {
     var lipstick = ""
     var lipstickAmounts: [String: Float] = [:]
     var lipstickAmount: Float { lipstickAmounts[lipstick] ?? 0.6 }
-    var blush = ""
-    var blushStrength: Float = 0.50
+    var blush = "peach"
+    var blushStrength: Float = 0.70
     var eyebrow = ""
     var eyebrowStrength: Float = 0.58
     var eyeMakeup = ""
