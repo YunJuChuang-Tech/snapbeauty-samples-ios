@@ -88,7 +88,7 @@ final class DemoAnalytics {
             return true
         }
         guard shouldSend else { return }
-        sendEvent(name: "demo_app_launch", data: [
+        sendEvent(name: "app_launch", data: [
             "platform": platform,
             "app_version": appVersion,
             "os_major": osMajor,
@@ -103,7 +103,7 @@ final class DemoAnalytics {
             return true
         }
         guard shouldSend else { return }
-        sendEvent(name: "demo_camera_ready", data: [
+        sendEvent(name: "camera_ready", data: [
             "platform": platform,
             "status": status,
             "error_code": errorCode.isEmpty ? "none" : errorCode,
@@ -129,7 +129,7 @@ final class DemoAnalytics {
             }
         }
 
-        sendEvent(name: "demo_feature_try", data: [
+        sendEvent(name: "feature_try", data: [
             "platform": platform,
             "module": cleanModule,
             "preset": preset.isEmpty ? "default" : preset
@@ -167,7 +167,7 @@ final class DemoAnalytics {
             ]
         }
         if let data = payloadToSend {
-            sendEvent(name: "demo_perf_bucket", data: data)
+            sendEvent(name: "perf_bucket", data: data)
         }
     }
 
@@ -179,7 +179,7 @@ final class DemoAnalytics {
         }
         guard shouldSend else { return }
         let staySec = max(0, Int(ProcessInfo.processInfo.systemUptime - sessionStart))
-        sendEvent(name: "demo_session_depth", data: [
+        sendEvent(name: "session_depth", data: [
             "platform": platform,
             "modules_tried_count": count,
             "stay_bucket": stayBucket(staySec)
@@ -187,7 +187,7 @@ final class DemoAnalytics {
     }
 
     func trackCtaClick(target: String) {
-        sendEvent(name: "demo_cta_click", data: [
+        sendEvent(name: "cta_click", data: [
             "platform": platform,
             "target": target
         ])
