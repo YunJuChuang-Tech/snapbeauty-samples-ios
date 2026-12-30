@@ -188,7 +188,7 @@ final class SampleTests: XCTestCase {
     func testSharedMakeupPresetsAndFilterOverrides() throws {
         let filters = Set(EffectsStore().filters.map(\.key))
         XCTAssertEqual(Effects.styles.count, 16)
-        XCTAssertEqual(Effects.styles.first { $0.key == "dawn" }?.name, "晨曦")
+        XCTAssertEqual(Effects.styles.first { $0.key == "dawn" }?.name, "纯欲")
         XCTAssertEqual(EffectSnapshot().filter, "warm2")
         for choice in Effects.styles where !choice.key.isEmpty {
             XCTAssertTrue(filters.contains(choice.makeupFilter), "Preset LUT is shipped: \(choice.key)")
