@@ -13,6 +13,7 @@ AA0000000000000000000003 = {isa = XCRemoteSwiftPackageReference; repositoryURL =
 		038151D1A31BB5B6532B8190 /* AudioToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 58BDA34802868CDC84E4F1B8 /* AudioToolbox.framework */; };
 
 		072DF20521AC026EC72E9566 /* SceneControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 113EFE224E1FCD4947F8B53C /* SceneControls.swift */; };
+		D4A0B1C2D3E4F5061728394A /* DemoAnalytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4A0B1C2D3E4F5061728394B /* DemoAnalytics.swift */; };
 		0A7A19924F4E56B99BAE6D68 /* Photos.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DACE8ECD4CD627CF7AFFD8C9 /* Photos.framework */; };
 		0F818ED2D7F9045DD2F83CDC /* SampleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC6564B5FB170BB7469871BD /* SampleTests.swift */; };
 		11C158D681C53699312B5F10 /* libz.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = E6EC225C3EA035A15A42D6E9 /* libz.tbd */; };
@@ -109,6 +110,7 @@ AA0000000000000000000003 = {isa = XCRemoteSwiftPackageReference; repositoryURL =
 		07B819D4B6644E9E03FE145F /* SampleRTCSession.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SampleRTCSession.h; sourceTree = "<group>"; };
 		091274D6FA423B0CC3E70C99 /* SystemConfiguration.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SystemConfiguration.framework; path = System/Library/Frameworks/SystemConfiguration.framework; sourceTree = SDKROOT; };
 		113EFE224E1FCD4947F8B53C /* SceneControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneControls.swift; sourceTree = "<group>"; };
+		D4A0B1C2D3E4F5061728394B /* DemoAnalytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoAnalytics.swift; sourceTree = "<group>"; };
 		11C8210FF9405E0D3FE3985D /* video_dec.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = video_dec.xcframework; path = .local/vendors/AgoraRtcEngine_iOS/video_dec.xcframework; sourceTree = "<group>"; };
 		16A445F58F969721802BD47F /* CoreImage.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreImage.framework; path = System/Library/Frameworks/CoreImage.framework; sourceTree = SDKROOT; };
 		1C31DBB34F9FA39C9E734327 /* CoreMedia.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMedia.framework; path = System/Library/Frameworks/CoreMedia.framework; sourceTree = SDKROOT; };
@@ -203,6 +205,7 @@ AA0000000000000000000003 = {isa = XCRemoteSwiftPackageReference; repositoryURL =
 				5254015E1B9DFF8B4795B2A2 /* SnapBeautySamplesApp.swift */,
 				D13F3561C182E99CC89AA083 /* Effects.swift */,
 				113EFE224E1FCD4947F8B53C /* SceneControls.swift */,
+				D4A0B1C2D3E4F5061728394B /* DemoAnalytics.swift */,
 				CD293BE07304CD3191D03040 /* SceneSession.swift */,
 				F22C236C5C53CCE0ACA3FB60 /* VideoPipeline.swift */,
 			);
@@ -436,6 +439,7 @@ AA0000000000000000000003 = {isa = XCRemoteSwiftPackageReference; repositoryURL =
 				919AF9976194ECAC0AA156C9 /* Effects.swift in Sources */,
 				450F52477EF00F8DA45EAB73 /* SampleRTCSession.m in Sources */,
 				072DF20521AC026EC72E9566 /* SceneControls.swift in Sources */,
+				D4A0B1C2D3E4F5061728394A /* DemoAnalytics.swift in Sources */,
 				B5A4E72FC70008CD041D904E /* SceneSession.swift in Sources */,
 				9856F8D040D48F67AE3F21A9 /* VideoPipeline.swift in Sources */,
 			);

@@ -14,13 +14,20 @@ final class BeautyPipeline {
     private let shaders: URL
     private let operation: FrameOperation?
     private var failureMessage: String?
+    private var lastCostMs: Double = 0
+    private var activeModules: Int = 4
     var isBypassed: Bool { lock.locked { failureMessage != nil } }
+    var lastCostMilliseconds: Double { lock.locked { lastCostMs } }
+    var activeModulesCount: Int { settingsLock.locked { activeModules } }
     init(bundle: Bundle = .main, operation: FrameOperation? = nil) {
         assets = (try? SampleSPMResources.assets.get()) ?? bundle.bundleURL.appendingPathComponent("Assets")
         shaders = SnapBeautyResources.shaders
         self.operation = operation
     }
-    func update(_ snapshot: EffectSnapshot) { settingsLock.locked { settings = snapshot } }
+    func update(_ snapshot: EffectSnapshot) {
+        let count = DemoAnalytics.countActiveModules(snapshot)
+        settingsLock.locked { settings = snapshot; activeModules = count }
+    }
     func process(_ input: CVPixelBuffer) -> (CVPixelBuffer, String) {
         lock.locked {
             let snapshot = settingsLock.locked { settings }
@@ -49,6 +56,7 @@ final class BeautyPipeline {
                 processor.setFrameBudgetMs(snapshot.frameBudgetMs)
                 let output = try processor.process(input, values: snapshot.sdkValues, style: style,
                     filter: snapshot.filter.isEmpty ? nil : snapshot.filter, maxFaces: snapshot.maxFaces)
+                lastCostMs = Double(processor.costMilliseconds)
                 let extra = processor.extraStatus
                 let prefix = extra.isEmpty ? "" : "\(extra) · "
                 return (output, "\(prefix)人脸 \(processor.faceCount)/\(processor.activeFaceLimit) · \(Int(processor.costMilliseconds)) ms · \(processor.backendSummary)")

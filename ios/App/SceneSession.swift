@@ -100,9 +100,14 @@ final class SceneSession: ObservableObject {
         case .notDetermined:
             AVCaptureDevice.requestAccess(for: .video) { [weak self] allowed in DispatchQueue.main.async {
                 guard let self, self.permissionGeneration == generation else { return }
-                if allowed { self.startCamera() } else { self.cameraDenied = true; self.status = "请允许相机权限。" }
+                if allowed { self.startCamera() } else {
+                    self.cameraDenied = true; self.status = "请允许相机权限。"
+                    DemoAnalytics.shared.trackCameraReady(status: "permission_denied", errorCode: "camera_permission_denied", width: 0, height: 0)
+                }
             } }
-        default: cameraDenied = true; status = "请在系统设置中允许相机权限。"
+        default:
+            cameraDenied = true; status = "请在系统设置中允许相机权限。"
+            DemoAnalytics.shared.trackCameraReady(status: "permission_denied", errorCode: "camera_permission_denied", width: 0, height: 0)
         }
     }
     private func startCamera() {
@@ -113,6 +118,10 @@ final class SceneSession: ObservableObject {
         camera.frame = { [weak self] input, timestamp, front in
             guard let self, self.lock.locked({ self.active && self.frameGeneration == frameToken }) else { return }
             let (output, message) = self.pipeline.process(input)
+            let width = CVPixelBufferGetWidth(output)
+            let height = CVPixelBufferGetHeight(output)
+            DemoAnalytics.shared.trackCameraReady(status: "ok", errorCode: "none", width: width, height: height)
+            DemoAnalytics.shared.recordFrameSample(processMs: self.pipeline.lastCostMilliseconds, activeModulesCount: self.pipeline.activeModulesCount)
             let effectUnavailable = self.pipeline.isBypassed
             let sender = self.lock.locked { self.active && self.frameGeneration == frameToken ? self.transport : nil }
             sender?.send(output, timestamp: timestamp)
@@ -129,6 +138,7 @@ final class SceneSession: ObservableObject {
         camera.failure = { [weak self] message in DispatchQueue.main.async {
             guard let self, self.lock.locked({ self.frameGeneration == frameToken }) else { return }
             self.lock.locked { self.active = false }; self.status = message; self.running = false; self.cameraUnavailable = true
+            DemoAnalytics.shared.trackCameraReady(status: "init_error", errorCode: "camera_init_failed", width: 0, height: 0)
         } }
         camera.start()
     }

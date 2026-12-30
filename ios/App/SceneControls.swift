@@ -6,20 +6,28 @@ struct SceneView: View {
     @StateObject private var session: SceneSession
     @State private var roomPresented = false
     @State private var morePresented = false
+    @State private var aboutPresented = false
     @State private var panelCollapsed = false
     @State private var visible = false
     init(scene: SampleScene) { _session = StateObject(wrappedValue: SceneSession(scene: scene)) }
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
+                #if !SB_CAMERA_ONLY
                 Button { dismiss() } label: { Text("‹").font(.system(size: 26)).frame(width: 24, height: 34) }
                     .accessibilityLabel("返回场景列表").accessibilityIdentifier("scene-back")
+                #endif
                 SampleMark().stroke(accent, style: StrokeStyle(lineWidth: 2, lineCap: .round)).frame(width: 24, height: 28)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("SNAPBEAUTY").font(.system(size: 12, weight: .bold)).tracking(1.3)
                     Text("SAMPLES  /  \(session.scene.name)").font(.system(size: 9)).foregroundColor(.secondary)
                 }
                 Spacer()
+                Button("关于·试用") { aboutPresented = true }
+                    .font(.system(size: 10)).foregroundColor(accent)
+                    .padding(.horizontal, 9).padding(.vertical, 4)
+                    .background(Color(red: 0.17, green: 0.20, blue: 0.18).opacity(0.65)).cornerRadius(12)
+                    .accessibilityIdentifier("demo-about")
                 Text(String(format: "%02d", session.scene.rawValue + 1)).font(.system(size: 11, design: .monospaced)).foregroundColor(accent)
             }.padding(.horizontal, 14).padding(.vertical, 5).background(ink)
             ZStack(alignment: .bottom) {
@@ -93,8 +101,15 @@ struct SceneView: View {
             .onReceive(effects.$snapshot) { session.update($0) }
             .onAppear { visible = true; session.update(effects.snapshot); session.start() }
             .onDisappear { visible = false; effects.snapshot.original = false; session.stop() }
-            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in effects.snapshot.original = false; session.stop() }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+                effects.snapshot.original = false; session.stop()
+                DemoAnalytics.shared.trackSessionDepth()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willTerminateNotification)) { _ in
+                DemoAnalytics.shared.trackSessionDepth()
+            }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in if visible { session.start() } }
+            .sheet(isPresented: $aboutPresented) { DemoAboutSheet() }
             .sheet(isPresented: $roomPresented) { RoomForm(scene: session.scene, microphone: session.microphoneEnabled) { fields in session.join(fields) } }
             .sheet(isPresented: $morePresented, onDismiss: { effects.snapshot.original = false }) {
                 NavigationView {
@@ -259,7 +274,9 @@ struct EffectControls: View {
             } else {
                 HStack(spacing: 6) {
                     Text(effects.currentTitle).font(.system(size: 11)).lineLimit(1).accessibilityIdentifier("effect-current-name")
-                    Slider(value: Binding(get: { Double(effects.currentSliderValue) }, set: { effects.currentSliderValue = Float($0) }), in: 0...1, step: 0.01)
+                    Slider(value: Binding(get: { Double(effects.currentSliderValue) }, set: { effects.currentSliderValue = Float($0) }), in: 0...1, step: 0.01, onEditingChanged: { editing in
+                        if !editing { trackSliderFeature() }
+                    })
                         .accessibilityLabel("\(effects.currentTitle)强度").accessibilityIdentifier("effect-slider").disabled(!effects.amountEnabled)
                     Text(effects.displayValue()).font(.system(size: 12, design: .monospaced)).foregroundColor(accent).frame(width: 30, alignment: .trailing).accessibilityIdentifier("effect-amount")
                     if effects.canRestoreCurrent {
@@ -282,36 +299,42 @@ struct EffectControls: View {
                             ForEach(Effects.styles) { item in
                                 choice(item.name, id: "style-" + item.key, selected: effects.snapshot.style == item.key) {
                                     effects.snapshot.selectStyle(item.key)
+                                    if !item.key.isEmpty { DemoAnalytics.shared.trackFeatureTry(module: "makeup", preset: item.key) }
                                 }
                             }
                         case 3:
                             ForEach(effects.filters) { item in
                                 choice(item.name, id: "filter-" + item.key, selected: effects.snapshot.filter == item.key) {
                                     effects.snapshot.selectFilter(item.key)
+                                    if !item.key.isEmpty { DemoAnalytics.shared.trackFeatureTry(module: "filter", preset: item.key) }
                                 }
                             }
                         case 4:
                             ForEach([EffectChoice(key: "", name: "无")] + Effects.lipsticks.map(\.choice)) { item in
                                 choice(item.name, id: "lipstick-" + item.key, selected: effects.snapshot.lipstick == item.key) {
                                     effects.snapshot.lipstick = item.key
+                                    if !item.key.isEmpty { DemoAnalytics.shared.trackFeatureTry(module: "makeup", preset: "lipstick_\(item.key)") }
                                 }
                             }
                         case 5:
                             ForEach(Effects.blushes) { item in
                                 choice(item.name, id: "blush-" + item.key, selected: effects.snapshot.blush == item.key) {
                                     effects.snapshot.blush = item.key
+                                    if !item.key.isEmpty { DemoAnalytics.shared.trackFeatureTry(module: "makeup", preset: "blush_\(item.key)") }
                                 }
                             }
                         case 6:
                             ForEach(Effects.eyebrows) { item in
                                 choice(item.name, id: "eyebrow-" + item.key, selected: effects.snapshot.eyebrow == item.key) {
                                     effects.snapshot.eyebrow = item.key
+                                    if !item.key.isEmpty { DemoAnalytics.shared.trackFeatureTry(module: "makeup", preset: "eyebrow_\(item.key)") }
                                 }
                             }
                         case 7:
                             ForEach(Effects.eyeMakeups) { item in
                                 choice(item.name, id: "eyemakeup-" + item.key, selected: effects.snapshot.eyeMakeup == item.key) {
                                     effects.snapshot.eyeMakeup = item.key
+                                    if !item.key.isEmpty { DemoAnalytics.shared.trackFeatureTry(module: "makeup", preset: item.key) }
                                 }
                             }
                         case 8:
@@ -329,12 +352,14 @@ struct EffectControls: View {
                                     } else if item.key.isEmpty || stickerStore.isDownloaded(item.key) {
                                         pendingDownloadId = nil
                                         effects.snapshot.sticker = item.key
+                                        if !item.key.isEmpty { DemoAnalytics.shared.trackFeatureTry(module: "sticker", preset: item.key) }
                                     } else {
                                         pendingDownloadId = item.key
                                         stickerStore.download(packId: item.key) { result in
                                             if case .success = result, pendingDownloadId == item.key {
                                                 pendingDownloadId = nil
                                                 effects.snapshot.sticker = item.key
+                                                DemoAnalytics.shared.trackFeatureTry(module: "sticker", preset: item.key)
                                             } else if pendingDownloadId == item.key {
                                                 pendingDownloadId = nil
                                             }
@@ -357,12 +382,14 @@ struct EffectControls: View {
                                     } else if item.key.isEmpty || stickerStore.isDownloaded(item.key) {
                                         pendingDownloadId = nil
                                         effects.snapshot.sticker = item.key
+                                        if !item.key.isEmpty { DemoAnalytics.shared.trackFeatureTry(module: "gesture", preset: item.key) }
                                     } else {
                                         pendingDownloadId = item.key
                                         stickerStore.download(packId: item.key) { result in
                                             if case .success = result, pendingDownloadId == item.key {
                                                 pendingDownloadId = nil
                                                 effects.snapshot.sticker = item.key
+                                                DemoAnalytics.shared.trackFeatureTry(module: "gesture", preset: item.key)
                                             } else if pendingDownloadId == item.key {
                                                 pendingDownloadId = nil
                                             }
@@ -374,18 +401,21 @@ struct EffectControls: View {
                             ForEach(Effects.lowLights) { item in
                                 choice(item.name, id: "lowlight-" + item.key, selected: effects.snapshot.lowLight == item.key) {
                                     effects.snapshot.lowLight = item.key
+                                    if !item.key.isEmpty { DemoAnalytics.shared.trackFeatureTry(module: "retouch", preset: "lowlight_\(item.key)") }
                                 }
                             }
                         case 11:
                             ForEach(Effects.backgrounds) { item in
                                 choice(item.name, id: "bg-" + item.key, selected: effects.snapshot.background == item.key) {
                                     effects.snapshot.background = item.key
+                                    if !item.key.isEmpty { DemoAnalytics.shared.trackFeatureTry(module: "segmentation", preset: item.key) }
                                 }
                             }
                         case 12:
                             ForEach(Effects.studioLights) { item in
                                 choice(item.name, id: "studio-" + item.key, selected: effects.snapshot.studioLighting == item.key) {
                                     effects.snapshot.studioLighting = item.key
+                                    if !item.key.isEmpty { DemoAnalytics.shared.trackFeatureTry(module: "retouch", preset: "studio_\(item.key)") }
                                 }
                             }
                         case 13:
@@ -394,6 +424,7 @@ struct EffectControls: View {
                                 let activeMode = !effects.snapshot.chromaMode.isEmpty && item.key == effects.snapshot.chromaMode && !picked
                                 choice(item.name, id: "chroma-" + item.key, selected: picked, adjusted: activeMode) {
                                     effects.selectChroma(item.key)
+                                    if !item.key.isEmpty { DemoAnalytics.shared.trackFeatureTry(module: "segmentation", preset: "chroma_\(item.key)") }
                                 }
                             }
                         default:
@@ -410,12 +441,14 @@ struct EffectControls: View {
                                     } else if item.key.isEmpty || avatarStore.isDownloaded(item.key) {
                                         pendingAvatarDownloadId = nil
                                         effects.snapshot.avatar = item.key
+                                        if !item.key.isEmpty { DemoAnalytics.shared.trackFeatureTry(module: "avatar_3d", preset: item.key) }
                                     } else {
                                         pendingAvatarDownloadId = item.key
                                         avatarStore.download(avatarId: item.key) { result in
                                             if case .success = result, pendingAvatarDownloadId == item.key {
                                                 pendingAvatarDownloadId = nil
                                                 effects.snapshot.avatar = item.key
+                                                DemoAnalytics.shared.trackFeatureTry(module: "avatar_3d", preset: item.key)
                                             } else if pendingAvatarDownloadId == item.key {
                                                 pendingAvatarDownloadId = nil
                                             }
@@ -456,6 +489,26 @@ struct EffectControls: View {
             }.frame(height: 34)
         }.sheet(isPresented: $settingsPresented) { FaceSettings(effects: effects) }
     }
+    private func trackSliderFeature() {
+        switch effects.category {
+        case 0:
+            let idx = effects.selectedSkin
+            let isRetouch = (idx == 30 || idx == 31 || idx == 32 || idx == 33 || idx == 34 || idx == 35 || idx == 38)
+            DemoAnalytics.shared.trackFeatureTry(module: isRetouch ? "retouch" : "skin_beauty", preset: "param_\(idx)")
+        case 1:
+            DemoAnalytics.shared.trackFeatureTry(module: "face_reshape", preset: "param_\(effects.selectedShape)")
+        case 2, 4, 5, 6, 7:
+            DemoAnalytics.shared.trackFeatureTry(module: "makeup", preset: "slider")
+        case 3:
+            DemoAnalytics.shared.trackFeatureTry(module: "filter", preset: effects.snapshot.filter.isEmpty ? "default" : effects.snapshot.filter)
+        case 10, 12:
+            DemoAnalytics.shared.trackFeatureTry(module: "retouch", preset: "slider")
+        case 11, 13:
+            DemoAnalytics.shared.trackFeatureTry(module: "segmentation", preset: "slider")
+        default:
+            break
+        }
+    }
     private func choice(_ name: String, id: String, selected: Bool, adjusted: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(name).font(.system(size: 11)).lineLimit(1).fixedSize().padding(.horizontal, 11).frame(minWidth: 46).frame(height: 28)
@@ -495,6 +548,9 @@ struct FaceSettings: View {
                             Text("\(count) 人").tag(count)
                         }
                     }.pickerStyle(.segmented).accessibilityIdentifier("max-faces-picker")
+                        .onChange(of: effects.snapshot.maxFaces) { count in
+                            if count > 1 { DemoAnalytics.shared.trackFeatureTry(module: "multi_face", preset: "faces_\(count)") }
+                        }
                 }
                 Section(header: Text("自适应帧预算"), footer: Text("设为「不限」时始终按最大人脸数处理；设定毫秒上限后超时将自动降级人数。")) {
                     Picker("帧预算", selection: $effects.snapshot.frameBudgetMs) {

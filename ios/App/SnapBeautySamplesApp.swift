@@ -22,6 +22,7 @@ struct SnapBeautySamplesApp: App {
         let path = Bundle.main.bundleURL.appendingPathComponent("Assets/snapbeauty.license")
         let license = (try? String(contentsOf: path, encoding: .utf8)) ?? ""
         _ = SnapBeauty.initialize(license: license)
+        DemoAnalytics.shared.trackAppLaunch()
     }
 
     var body: some Scene {
@@ -29,9 +30,9 @@ struct SnapBeautySamplesApp: App {
             Group {
                 #if DEBUG && targetEnvironment(simulator)
                 if ProcessInfo.processInfo.environment["SAMPLE_PREVIEW_CHART"] == "1" { OrientationPreviewFixture() }
-                else { HomeView() }
+                else { rootView }
                 #else
-                HomeView()
+                rootView
                 #endif
             }.preferredColorScheme(.dark).tint(accent)
                 .alert("美颜授权不可用", isPresented: $licenseNotice.show) {
@@ -40,6 +41,15 @@ struct SnapBeautySamplesApp: App {
                     Text("当前显示原图，请检查应用授权配置。")
                 }
         }
+    }
+
+    @ViewBuilder
+    private var rootView: some View {
+        #if SB_CAMERA_ONLY
+        SceneView(scene: .camera)
+        #else
+        HomeView()
+        #endif
     }
 }
 
@@ -56,6 +66,7 @@ struct SampleMark: Shape {
 }
 
 struct HomeView: View {
+    @State private var aboutPresented = false
     var body: some View {
         NavigationView {
             ScrollView {
@@ -71,9 +82,18 @@ struct HomeView: View {
                             }.frame(maxWidth: .infinity, alignment: .leading).padding(22).background(panel).cornerRadius(22)
                         }.accessibilityIdentifier("scene-\(scene.rawValue)")
                     }
-                    Text("简单一点，自然一点。").font(.footnote).foregroundColor(.secondary).padding(.top, 16)
+                    HStack(spacing: 10) {
+                        Button("15 天免费试用 ↗") { DemoAnalytics.shared.openCTA(target: "trial") }
+                            .font(.caption).foregroundColor(accent).padding(.horizontal, 12).padding(.vertical, 7).background(panel).cornerRadius(14)
+                        Button("接入文档 ↗") { DemoAnalytics.shared.openCTA(target: "api_docs") }
+                            .font(.caption).foregroundColor(.secondary).padding(.horizontal, 12).padding(.vertical, 7).background(panel).cornerRadius(14)
+                        Button("关于与隐私") { aboutPresented = true }
+                            .font(.caption).foregroundColor(.secondary).padding(.horizontal, 12).padding(.vertical, 7).background(panel).cornerRadius(14)
+                    }.padding(.top, 12)
+                    Text("简单一点，自然一点。").font(.footnote).foregroundColor(.secondary).padding(.top, 6)
                 }.padding(24)
             }.background(ink).navigationBarHidden(true)
+                .sheet(isPresented: $aboutPresented) { DemoAboutSheet() }
         }.navigationViewStyle(.stack)
     }
 }
